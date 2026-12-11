@@ -275,6 +275,196 @@
   .tsub:empty { display: none; }
   .ruler, .tri { transition: opacity .25s; }
   .sheet.running .ruler, .sheet.running .tri { opacity: .25; pointer-events: none; }
+
+  /* ---------- Passform: Ränder, Kopfzeilen ---------- */
+  .slide { padding: max(34px, calc(env(safe-area-inset-top) + 14px)) max(44px, calc(env(safe-area-inset-right) + 20px)) 64px max(44px, calc(env(safe-area-inset-left) + 20px)); }
+  .corner { left: max(28px, calc(env(safe-area-inset-left) + 12px)); }
+  .dots .di { display: none; }
+  .shead { display: flex; align-items: center; gap: 16px; }
+  .shead > :last-child { margin-left: auto; }
+  .shead-r { text-align: right; }
+  .shead-r .syncnote { display: block; margin-top: 6px; }
+  .rin { padding: 0 calc(50% - 5px); }
+  .sheetbox { max-width: calc(100% - 20px); }
+  .kq-box, .rz-box { max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  /* Musik-Karte und Wetter füllen den Platz statt leer zu wirken */
+  .hm .c { width: clamp(112px, 19vh, 176px); height: clamp(112px, 19vh, 176px); }
+  #wfull { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #wfull > .days { flex: 1; max-height: 260px; }
+  .day { display: flex; flex-direction: column; justify-content: center; }
+
+  /* ---------- iPad hochkant: Uhr + Wetter oben, Karten darunter ---------- */
+  @media (orientation: portrait) and (min-width: 701px) {
+    .home { grid-template-columns: 1fr auto; grid-template-rows: auto auto auto 1fr auto; column-gap: 24px; }
+    .home-left { display: contents; }
+    .greet { grid-column: 1; grid-row: 1; }
+    .clock { grid-column: 1; grid-row: 2; }
+    .today { grid-column: 1; grid-row: 3; }
+    .wline { grid-column: 2; grid-row: 1 / 4; align-self: center; justify-self: end; margin-top: 0; flex-direction: column; align-items: flex-start; gap: 4px; }
+    .wline .temp { margin-top: .3em; }
+    .home-right { grid-column: 1 / -1; grid-row: 4; margin-top: 28px; }
+    .news { grid-column: 1 / -1; grid-row: 5; margin-top: var(--gap); }
+    .hm .c { width: clamp(112px, 14vh, 176px); height: clamp(112px, 14vh, 176px); }
+    .board { flex-direction: column; gap: 14px; }
+    .bcol { flex-direction: row; flex-wrap: wrap; column-gap: 18px; padding: 18px 22px 14px; }
+    .bcol .bhead { flex: 1 1 100%; }
+    .bcol .row { flex: 1 1 0; min-width: 0; border-top: 1px solid var(--hair); }
+    .bcol .row .big { flex-direction: column; align-items: flex-start; }
+    .bcol .row .dest { flex-wrap: wrap; row-gap: 4px; }
+    .bcol .row .ri { margin-left: 0; }
+    .hours .hour:nth-child(n+9) { display: none; }
+    .music { flex-direction: column; justify-content: center; gap: 30px; text-align: center; }
+    .minfo { flex: none; width: 100%; }
+    .ctrl, .mdev, .apps { justify-content: center; }
+    .apps { margin-bottom: 10px; }
+  }
+
+  /* ---------- Handy und kleine Höhen: Seiten scrollen senkrecht ---------- */
+  @media (max-width: 700px), (max-height: 520px) {
+    .slide { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding-bottom: calc(env(safe-area-inset-bottom) + 84px); }
+    .slide > * { flex-shrink: 0; }
+    .home, .board, .shop, .music { flex: none; }
+    .shopscroll { overflow: visible; flex: none; }
+    .home-right { grid-template-rows: auto; }
+    .hm .c { width: 96px; height: 96px; }
+    .clock { font-size: 110px; letter-spacing: -4px; }
+    .temp { font-size: 96px; }
+    .row { flex: none; }
+    #wfull > .days { flex: none; }
+    .cover { width: 220px; height: 220px; font-size: 70px; }
+    /* Seiten-Leiste unten als kompakte Icon-Leiste mit Milchglas, damit sie über gescrolltem Inhalt lesbar bleibt */
+    .dots { left: 50%; right: auto; width: max-content; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 12px - var(--fix)); gap: 2px; padding: 5px; border-radius: 999px;
+      background: rgba(20,18,36,.45); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+    .dots button { padding: 8px 11px; font-size: 14px; background: transparent; display: inline-flex; align-items: center; }
+    .dots .di { display: inline; font-size: 17px; line-height: 1; opacity: .85; }
+    .dots button.on .di { opacity: 1; }
+    .dots .dl { display: none; }
+    .dots button.on .dl { display: inline; margin-left: 6px; }
+    .row .big { flex-wrap: wrap; column-gap: 10px; }
+    /* Leiste hinter der Statusleiste, damit gescrollter Inhalt nicht mit der Uhrzeit kollidiert */
+    body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: env(safe-area-inset-top); z-index: 4; background: var(--sky1); }
+  }
+
+  /* ---------- Handy hochkant ---------- */
+  @media (max-width: 700px) {
+    .slide { padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 84px); }
+    .title { font-size: 32px; margin: 2px 0 16px; }
+    .shead { flex-wrap: wrap; row-gap: 0; margin-bottom: 14px; }
+    .shead .title { margin-bottom: 8px; }
+    .shead > :last-child { margin-left: 0; flex: 1 1 100%; }
+    .shead-r { text-align: left; }
+    .shead-r .syncnote { margin-top: 8px; }
+    .seg { display: flex; } .seg button { flex: 1; padding: 9px 8px; }
+    #gsw { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    #gsw::-webkit-scrollbar { display: none; }
+
+    /* Ecke oben rechts */
+    .corner { left: auto; right: 14px; top: calc(env(safe-area-inset-top) + 12px); bottom: auto; }
+
+    /* Übersicht: alles untereinander */
+    .home { display: flex; flex-direction: column; --gap: 12px; }
+    .home-left { display: contents; }
+    .greet { font-size: 20px; padding-right: 100px; }
+    .clock { font-size: 92px; letter-spacing: -3px; margin: 2px 0 6px -3px; }
+    .today { font-size: 22px; }
+    .wline { margin-top: 0; gap: 12px; }
+    .temp { font-size: 84px; letter-spacing: -3px; }
+    .wline .d { font-size: 16px; }
+    .home-right { order: 1; margin-top: 18px; gap: var(--gap); }
+    .news { order: 2; margin-top: var(--gap); }
+    .panel, .zk { border-radius: 20px; padding: 14px 15px 15px; }
+    .panel h3, .zk h3 { font-size: 11.5px; letter-spacing: .12em; margin-bottom: 8px; }
+    .zk .m { font-size: 36px; letter-spacing: -1px; }
+    .zk .m small { font-size: 15px; }
+    .zk .late { font-size: 12px; vertical-align: 14px; }
+    .zk .badge { min-width: 30px; height: 26px; font-size: 14px; border-radius: 8px; }
+    .zk .at, .zk .dann { font-size: 13px; }
+    .mu .x { font-size: 15px; } .mu .x small { font-size: 12.5px; }
+    .home .chip { font-size: 14px; padding: 5px 10px; }
+    .hm { gap: 14px; }
+    .hm .c { width: 76px; height: 76px; font-size: 32px; border-radius: 14px; }
+    .hm .ti { font-size: 18px; } .hm .ar { font-size: 14px; }
+    .hm .go { height: 40px; font-size: 15px; margin-top: 10px; }
+    .nw .tt { font-size: 16px; }
+
+    /* Abfahrten */
+    .board { flex-direction: column; gap: 12px; }
+    .bcol { border-radius: 22px; padding: 16px 16px 6px; }
+    .bhead { margin-bottom: 6px; }
+    .bhead .badge { min-width: 44px; height: 36px; font-size: 19px; border-radius: 11px; }
+    .row { padding: 10px 0; }
+    .row .mins { font-size: 36px; letter-spacing: -1px; }
+    .row .mins small { font-size: 16px; }
+    .row .clk { font-size: 14px; }
+    .row .dest { font-size: 15px; margin-top: 2px !important; }
+    .row .ri { font-size: 12px; padding: 2px 8px; }
+    .stamp { text-align: left; }
+
+    /* Wetter */
+    .wtop { flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-bottom: 18px; }
+    .wtop .ico { font-size: 64px; }
+    .wtop .t { font-size: 84px; letter-spacing: -3px; }
+    .wtop .d { flex: 1 1 100%; font-size: 16px; padding-bottom: 0; }
+    .hours { gap: 2px; padding: 14px 8px; border-radius: 22px; margin-bottom: 12px; }
+    .hours .hour:nth-child(n+7) { display: none; }
+    .hour { font-size: 13px; } .hour b { font-size: 18px; } .hour span { font-size: 22px; } .hour i { font-size: 12px; }
+    .days { flex-direction: column; gap: 0; background: var(--glass); border-radius: 22px; padding: 4px 16px; }
+    .day { display: grid; grid-template-columns: 1fr 44px 64px 78px; align-items: center; background: none; border-radius: 0; padding: 11px 0; text-align: left; }
+    .day + .day { border-top: 1px solid var(--hair); }
+    .day .n { font-size: 16px; grid-column: 1; grid-row: 1; }
+    .day .i { font-size: 24px; margin: 0; grid-column: 2; grid-row: 1; text-align: center; }
+    .day .p { font-size: 13px; margin: 0; grid-column: 3; grid-row: 1; }
+    .day .r { font-size: 17px; grid-column: 4; grid-row: 1; text-align: right; }
+
+    /* Einkauf */
+    .shopbar { flex-wrap: wrap; }
+    .shopbar input { flex: 1 1 100%; font-size: 17px; padding: 13px 15px; border-radius: 14px; }
+    .shopbar .btn { flex: 1; font-size: 16px; padding: 12px 10px; border-radius: 14px; }
+    .sugg { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin: 0 -16px 12px; padding: 0 16px; min-height: 0; }
+    .sugg::-webkit-scrollbar { display: none; }
+    .sugg button { flex: none; white-space: nowrap; font-size: 15px; padding: 7px 12px; }
+    .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .tile { border-radius: 18px; padding: 6px; }
+    .tile .e { font-size: 34px; } .tile .n { font-size: 13.5px; margin-top: 4px; } .tile .s { font-size: 12px; }
+
+    /* Musik */
+    .music { flex-direction: column; gap: 22px; text-align: center; }
+    .cover { width: 210px; height: 210px; }
+    .minfo { width: 100%; }
+    .minfo .t { font-size: 24px; } .minfo .a { font-size: 16px; }
+    .mbar { margin-top: 18px; }
+    .ctrl { justify-content: center; gap: 10px; }
+    .ctrl button { width: 56px; height: 56px; font-size: 21px; }
+    .ctrl button.pp { width: 72px; height: 72px; font-size: 26px; }
+    .ctrl button.vol { width: 44px; height: 44px; font-size: 16px; }
+    .mdev { justify-content: center; }
+    .apps { flex-wrap: wrap; margin-top: 22px; }
+    .appbtn { flex: 1 1 140px; justify-content: center; font-size: 16px; padding: 14px 12px; }
+
+    /* Timer */
+    .sheetbox { margin-top: calc(env(safe-area-inset-top) + 8px); border-radius: 30px; }
+    .tfoot { padding: 6px 16px 0; gap: 10px; }
+    .tbtns button { font-size: 15px; padding: 9px 14px; }
+    .tbig { font-size: 40px; }
+  }
+  @media (max-width: 370px) {
+    .clock { font-size: 80px; }
+    .home-right { grid-template-columns: 1fr; }
+    .home-right .span2 { grid-column: auto; }
+  }
+
+  /* ---------- Handy quer / niedrige Fenster ---------- */
+  @media (max-height: 520px) and (min-width: 701px) {
+    .slide { padding-top: max(20px, calc(env(safe-area-inset-top) + 12px)); }
+    .title { font-size: 30px; margin-bottom: 14px; }
+    .home { align-items: start; }
+    .clock { font-size: 96px; letter-spacing: -3px; }
+    .temp { font-size: 80px; margin-top: .25em; }
+    .news { margin-top: 16px; }
+    .row .mins { font-size: 38px; }
+    .wtop .t { font-size: 80px; } .wtop .ico { font-size: 64px; }
+    .cover { width: 200px; height: 200px; }
+  }
 </style>
 </head>
 <body>
@@ -311,14 +501,14 @@
 
     <!-- 3 Wetter -->
     <section class="slide">
-      <div style="display:flex;align-items:center"><div><div class="kicker" id="wOrtK">Regensburg</div><div class="title">Wetter</div></div>
-        <div class="seg" id="wOrte" style="margin-left:auto"></div></div>
+      <div class="shead"><div><div class="kicker" id="wOrtK">Regensburg</div><div class="title">Wetter</div></div>
+        <div class="seg" id="wOrte"></div></div>
       <div id="wfull"><div class="empty">Lade Wetter …</div></div>
     </section>
 
     <!-- 4 Einkauf -->
     <section class="slide">
-      <div style="display:flex"><div><div class="kicker">Gemeinsam</div><div class="title">Einkaufsliste</div></div><div style="margin-left:auto;text-align:right;align-self:center"><div id="gsw"></div><div class="syncnote" id="syncnote" style="margin-top:6px"></div></div></div>
+      <div class="shead"><div><div class="kicker">Gemeinsam</div><div class="title">Einkaufsliste</div></div><div class="shead-r"><div id="gsw"></div><div class="syncnote" id="syncnote"></div></div></div>
       <div class="shop">
         <div class="shopbar">
           <input id="shopIn" placeholder="Was fehlt?" autocomplete="off" autocorrect="off" enterkeyhint="done">
@@ -416,10 +606,10 @@ function tick() {
 tick(); setInterval(tick, 1000);
 
 /* ---------- Slider ---------- */
-var NAMES = ["Übersicht", "Busse", "Wetter", "Einkauf", "Musik"];
+var NAMES = ["Übersicht", "Busse", "Wetter", "Einkauf", "Musik"], ICONS = ["🏠", "🚌", "⛅", "🛒", "🎧"];
 var cur = 0, track = $("track"), lastTouch = Date.now();
 NAMES.forEach(function (n, i) {
-  var b = document.createElement("button"); b.textContent = n;
+  var b = document.createElement("button"); b.innerHTML = '<span class="di">' + ICONS[i] + '</span><span class="dl">' + n + '</span>'; b.setAttribute("aria-label", n);
   b.addEventListener("click", function () { go(i); poke(); });
   $("dots").appendChild(b);
 });

@@ -16,10 +16,14 @@
   :root { --ink: #fbf7f0; --soft: rgba(251,247,240,.66); --faint: rgba(251,247,240,.42); --glass: rgba(255,255,255,.08); --glass2: rgba(255,255,255,.14);
     --coral: #ef6f68; --coral2: #e9566a; --green: #8fe3b0; --sheet: #26223a; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { background: #1f2244; }
-  html, body { min-height: 100%; color: var(--ink); font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  html { background: #1f2244; min-height: 100%; }
+  html, body { color: var(--ink); font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
     -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
-  body { background: linear-gradient(170deg, #1f2244 0%, #3b2d55 55%, #6a3f5c 100%) fixed; padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 132px); }
+  /* --rand: seitlicher Abstand; auf dem iPad wird die Liste mittig auf eine angenehme Breite begrenzt */
+  :root { --rand: max(16px, env(safe-area-inset-left), env(safe-area-inset-right), calc((100vw - 760px) / 2)); }
+  body { min-height: 100vh; background: transparent; padding: calc(env(safe-area-inset-top) + 16px) var(--rand) calc(env(safe-area-inset-bottom) + 132px); }
+  /* Verlauf als feste Ebene: füllt immer den ganzen Bildschirm (background-attachment: fixed kann iOS nicht) */
+  body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: -1; background: linear-gradient(170deg, #1f2244 0%, #3b2d55 55%, #6a3f5c 100%); }
   button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
   .kicker { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
 
@@ -31,7 +35,7 @@
   .round { width: 40px; height: 40px; border-radius: 50%; background: var(--glass2); font-size: 20px; line-height: 40px; text-align: center; padding: 0; }
 
   /* Listen-Umschalter mit Zähler */
-  .gsw-wrap { margin: 0 -16px 14px; padding: 0 16px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .gsw-wrap { margin: 0 calc(0px - var(--rand)) 14px; padding: 0 var(--rand); overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   .gsw-wrap::-webkit-scrollbar { display: none; }
   .gsw2 { display: inline-flex; background: rgba(255,255,255,.1); border-radius: 999px; padding: 4px; gap: 2px; }
   .gsw2 button { font-size: 15px; font-weight: 600; border-radius: 999px; padding: 8px 13px; color: rgba(251,247,240,.65); white-space: nowrap; }
@@ -70,7 +74,7 @@
   .empty .big { font-size: 40px; display: block; margin-bottom: 4px; }
 
   /* Eingabe unten */
-  .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 10px 12px calc(env(safe-area-inset-bottom) + 10px);
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 10px max(12px, calc(var(--rand) - 4px)) calc(env(safe-area-inset-bottom) + 10px);
     background: rgba(24,22,40,.88); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
   .sugg { display: flex; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 8px; scrollbar-width: none; }
   .sugg::-webkit-scrollbar { display: none; }
@@ -84,7 +88,7 @@
   .row .plus { width: 50px; border-radius: 14px; background: var(--ink); color: #1c1b22; font-size: 24px; font-weight: 600; }
 
   /* Rückgängig-Leiste */
-  .snack { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 130px); z-index: 6; display: flex; align-items: center; gap: 10px;
+  .snack { position: fixed; left: max(12px, calc(var(--rand) - 4px)); right: max(12px, calc(var(--rand) - 4px)); bottom: calc(env(safe-area-inset-bottom) + 130px); z-index: 6; display: flex; align-items: center; gap: 10px;
     padding: 12px 12px 12px 16px; border-radius: 16px; background: var(--ink); color: #1c1b22; font-size: 15px; font-weight: 600;
     box-shadow: 0 10px 30px rgba(0,0,0,.3); transform: translateY(20px); opacity: 0; pointer-events: none; transition: transform .25s, opacity .25s; }
   .snack.on { transform: none; opacity: 1; pointer-events: auto; }
@@ -94,9 +98,9 @@
   .foot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 30px; font-size: 13px; color: var(--faint); }
 
   /* Blätter */
-  .sheet { position: fixed; inset: 0; z-index: 9; background: rgba(10,10,18,.6); display: none; align-items: flex-end; }
+  .sheet { position: fixed; inset: 0; z-index: 9; background: rgba(10,10,18,.6); display: none; align-items: flex-end; justify-content: center; }
   .sheet.open { display: flex; }
-  .box { width: 100%; max-height: 92%; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--sheet); border-radius: 24px 24px 0 0;
+  .box { width: 100%; max-width: 620px; max-height: 92%; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--sheet); border-radius: 24px 24px 0 0;
     padding: 20px 18px calc(env(safe-area-inset-bottom) + 18px); animation: up .28s cubic-bezier(.2,.8,.2,1); }
   @keyframes up { from { transform: translateY(40px); opacity: .4; } }
   .box h2 { font-size: 22px; margin-bottom: 4px; }
@@ -128,12 +132,12 @@
   /* Katalog zum Stöbern */
   .kat-ov { position: fixed; inset: 0; z-index: 8; display: none; flex-direction: column; background: #221f38; }
   .kat-ov.open { display: flex; }
-  .kat-top { padding: calc(env(safe-area-inset-top) + 12px) 14px 8px; background: #221f38; }
+  .kat-top { padding: calc(env(safe-area-inset-top) + 12px) max(14px, calc(var(--rand) - 2px)) 8px; background: #221f38; }
   .kat-top .row button.fertig { width: auto; padding: 0 16px; border-radius: 14px; background: var(--ink); color: #1c1b22; font-size: 16px; font-weight: 600; }
   .kat-tabs { display: flex; gap: 7px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 10px 0 2px; scrollbar-width: none; }
   .kat-tabs::-webkit-scrollbar { display: none; }
   .kat-tabs button { flex: none; font-size: 14px; border-radius: 999px; padding: 7px 12px; background: var(--glass2); white-space: nowrap; }
-  .kat-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 14px calc(env(safe-area-inset-bottom) + 30px); }
+  .kat-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px max(14px, calc(var(--rand) - 2px)) calc(env(safe-area-inset-bottom) + 30px); }
   .kat-body .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   @media (min-width: 560px) { .kat-body .tiles { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } }
   .kat-body .tile { border-radius: 16px; background: var(--glass); box-shadow: none; color: var(--ink); }
