@@ -150,13 +150,12 @@
 <body>
 <header>
   <div><div class="kicker" id="kicker">Gemeinsam</div><h1>Einkauf</h1></div>
-  <div class="hbtns"><button class="pill" id="rez">🍳 Rezepte</button><button class="round" id="ausBtn" aria-label="Ausgaben" style="font-size:18px;font-weight:700">€</button><button class="round" id="menuBtn" aria-label="Menü">⋯</button></div>
+  <div class="hbtns"><button class="pill" id="rez">🍳 Rezepte</button><button class="round" id="menuBtn" aria-label="Menü">⋯</button></div>
 </header>
 <div class="gsw-wrap"><div class="gsw2" id="gsw"></div></div>
 
 <div class="note" id="noteVerbinden"><div><b>Nur auf diesem Handy.</b> Öffne euren Einladungslink, damit alle dieselbe Liste sehen.</div><button id="noteVerbBtn">Verbinden</button></div>
 <div class="note" id="noteOffline"><div id="noteOffText"></div></div>
-<div class="note" id="noteKasse"><div><b>Einkauf erledigt?</b> <span id="noteKasseText">Trag den Betrag ein, dann wird fair geteilt.</span></div><button id="noteKasseBtn">Eintragen</button><button id="noteKasseX" style="background:none;color:var(--faint);padding:7px 4px;margin-left:0">✕</button></div>
 <div class="note" id="noteIch"><div>Wer bist du? Dann sehen die anderen, wer was auf die Liste gesetzt hat.</div><button id="noteIchBtn">Auswählen</button></div>
 
 <div id="needed"></div>
@@ -212,7 +211,6 @@
 <script src="../shared/lernen.js"></script>
 <script src="../shared/rezepte.js"></script>
 <script src="../shared/gruppen.js"></script>
-<script src="../shared/ausgaben.js"></script>
 <script>
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -327,24 +325,16 @@ function drawNotes(st) {
 
 /* ---------- Antippen = gekauft (mit Rückgängig). Lange drücken = Details. ---------- */
 var snackIds = [], snackT = null;
-/* nach ein paar abgehakten Artikeln: "Einkauf erledigt? Betrag eintragen" */
-var kassenKorb = [], kassenT = null;
-function kasseMerken(name) {
-  if (kassenKorb.indexOf(name) === -1) kassenKorb.push(name);
-  clearTimeout(kassenT);
-  kassenT = setTimeout(function () { if (kassenKorb.length >= 3) $("noteKasse").className = "note on"; }, 5000);
-}
-function kasseFertig() { kassenKorb = []; clearTimeout(kassenT); $("noteKasse").className = "note"; }
 function gekauft(id) {
   var it = byId[id]; if (!it) return;
-  Einkauf.bought(id); kasseMerken(it.name);
+  Einkauf.bought(id);
   snackIds.push(id);
   $("snackText").textContent = snackIds.length === 1 ? it.name + " gekauft" : snackIds.length + " Artikel gekauft";
   $("snack").className = "snack on";
   clearTimeout(snackT); snackT = setTimeout(function () { $("snack").className = "snack"; snackIds = []; }, 4500);
 }
 $("snackUndo").addEventListener("click", function () {
-  snackIds.forEach(function (id) { Einkauf.need(id); var it = byId[id]; if (it) kassenKorb = kassenKorb.filter(function (n) { return n !== it.name; }); });
+  snackIds.forEach(function (id) { Einkauf.need(id); });
   snackIds = []; $("snack").className = "snack"; clearTimeout(snackT);
 });
 
@@ -677,16 +667,6 @@ ladeVerlauf();
 document.addEventListener("visibilitychange", function () { if (!document.hidden) ladeVerlauf(); });
 setInterval(function () { if (!document.hidden) ladeVerlauf(); }, 600000);
 if ("serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
-</script>
-<script src="ausgaben-ui.js"></script>
-<script>
-/* ---------- Ausgaben ---------- */
-$("ausBtn").addEventListener("click", function () { AusgabenUI.auf(); });
-$("noteKasseBtn").addEventListener("click", function () {
-  var n = kassenKorb.slice(0, 4).join(", ") + (kassenKorb.length > 4 ? " +" + (kassenKorb.length - 4) : "");
-  AusgabenUI.neu({ was: "Einkauf: " + n, fertig: kasseFertig });
-});
-$("noteKasseX").addEventListener("click", kasseFertig);
 </script>
 </body>
 </html>

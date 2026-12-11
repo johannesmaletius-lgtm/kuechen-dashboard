@@ -75,8 +75,3 @@ grant execute on function public.einkauf_liste(text), public.einkauf_hinzu(text,
 -- einkauf_status(p_code, p_id, p_status, p_von default ''): schreibt beim Abhaken (needed -> recent, nicht "vielleicht")
 --   einen Eintrag; "Rückgängig" innerhalb von 2 Minuten löscht ihn wieder und zählt anzahl zurück.
 -- einkauf_verlauf(p_code): Käufe der letzten 180 Tage (name, gruppe, von, at) für shared/lernen.js.
-
--- ===== Ausgaben teilen (eingespielt) =====
--- Tabelle einkauf_ausgaben (id uuid vom Handy, gruppe, art 'ausgabe'|'ausgleich', wer, betrag_cent, was, fuer text[], von, created_at), RLS an.
--- einkauf_ausgaben_liste(p_code), einkauf_ausgabe_neu(p_code, p_id, p_wer, p_betrag_cent, p_was, p_fuer, p_gruppe, p_art, p_von, p_zeit)
---   (gleiche id zweimal = einmal gespeichert), einkauf_ausgabe_loeschen(p_code, p_id).
