@@ -41,14 +41,28 @@
 
   /* ---------- Slide 1: Übersicht ---------- */
   .home { flex: 1; display: flex; gap: 48px; }
-  .home-left { flex: 1.25; display: flex; flex-direction: column; justify-content: center; }
+  .home-left { flex: 1.25; display: flex; flex-direction: column; justify-content: flex-start; padding-top: 6px; min-width: 0; }
+  .home-left .panel { margin-top: auto; }
   .greet { font-size: 24px; color: var(--soft); font-weight: 400; }
   .clock { font-size: 150px; font-weight: 200; line-height: .95; letter-spacing: -6px; margin: 6px 0 10px -6px; }
   .today { font-size: 28px; font-weight: 300; color: var(--soft); }
   .wline { display: flex; align-items: center; gap: 18px; margin-top: 18px; }
-  .tbig { display: flex; align-items: flex-start; font-size: 128px; font-weight: 200; line-height: 1; letter-spacing: -3px; }
-  .tbig .deg { display: block; height: 1.07em; width: .64em; margin: -.065em 0 0 .01em; }
-  .tbig .deg svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .temp { display: flex; align-items: flex-start; font-size: 140px; font-weight: 200; line-height: 1; letter-spacing: -4px; margin-top: .42em; }
+  .temp .deg { position: relative; display: block; height: 1.07em; width: .64em; margin: -.065em 0 0 .01em; }
+  .temp .deg svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
+  /* ruhiger Regen nur über dem Schirm */
+  .drops { position: absolute; left: 28%; width: 70%; top: -.36em; height: .6em; pointer-events: none; }
+  .drops i { position: absolute; top: 0; width: 1.6px; height: .06em; border-radius: 1px; opacity: 0;
+    background: linear-gradient(rgba(200,222,255,0), rgba(200,222,255,.8)); animation: tropfenM 2s linear infinite; }
+  .drops i.c { animation-name: tropfenC; } .drops i.e { animation-name: tropfenE; }
+  @keyframes tropfenC { 0% { transform: translateY(0); opacity: 0 } 20% { opacity: .75 } 88% { opacity: .75 } 100% { transform: translateY(.33em); opacity: 0 } }
+  @keyframes tropfenM { 0% { transform: translateY(0); opacity: 0 } 20% { opacity: .75 } 88% { opacity: .75 } 100% { transform: translateY(.39em); opacity: 0 } }
+  @keyframes tropfenE { 0% { transform: translateY(0); opacity: 0 } 20% { opacity: .75 } 88% { opacity: .75 } 100% { transform: translateY(.48em); opacity: 0 } }
+  .drip { position: absolute; top: 14.5%; width: .022em; height: .045em; border-radius: 50%; background: rgba(200,222,255,.8); opacity: 0; animation: drip 3.6s ease-in infinite; }
+  @keyframes drip { 0%, 30% { transform: translateY(0) scale(.6); opacity: 0 } 40% { transform: translateY(0) scale(1); opacity: .85 } 100% { transform: translateY(.8em); opacity: 0 } }
+  .flakes { position: absolute; left: -20%; width: 140%; top: -.5em; height: 1.5em; pointer-events: none; }
+  .flakes i { position: absolute; top: 0; width: .035em; height: .035em; border-radius: 50%; background: rgba(255,255,255,.85); opacity: 0; animation: flocke 6s linear infinite; }
+  @keyframes flocke { 0% { transform: translate(0, 0); opacity: 0 } 15% { opacity: .9 } 50% { transform: translate(.05em, .7em) } 90% { opacity: .8 } 100% { transform: translate(-.03em, 1.4em); opacity: 0 } }
   .chip.maybe { background: transparent; border: 1.5px dashed rgba(255,255,255,.4); color: var(--soft); }
   .wline .ico { font-size: 64px; }
   .wline .t { font-size: 58px; font-weight: 200; }
@@ -187,12 +201,12 @@
           <div class="clock num" id="clock">--:--</div>
           <div class="today" id="today"></div>
           <div class="wline" id="wline"></div>
+          <div class="panel"><h3 id="homeShopTitle">Einkaufsliste</h3><div class="chips" id="homeShop"></div></div>
         </div>
         <div class="home-right">
           <div class="panel"><h3>Nächster Bus → Hauptbahnhof</h3><div class="nx" id="toHbf"><div class="empty">Lade …</div></div></div>
           <div class="panel"><h3>Nächster Bus → Uni</h3><div class="nx" id="toUni"><div class="empty">Lade …</div></div></div>
           <div class="panel" id="homeMusic" style="display:none"></div>
-          <div class="panel"><h3 id="homeShopTitle">Einkaufsliste</h3><div class="chips" id="homeShop"></div></div>
         </div>
       </div>
     </section>
@@ -263,7 +277,6 @@
 <script src="shared/katalog.js"></script>
 <script src="shared/einkauf.js"></script>
 <script src="shared/kleidung.js"></script>
-<script src="shared/regen.js"></script>
 <script src="shared/rezepte.js"></script>
 <script src="shared/gruppen.js"></script>
 <script src="shared/spotify.js"></script>
@@ -361,8 +374,17 @@ var WMO = {0:["☀️","🌙","Klar"],1:["🌤️","🌙","Überwiegend klar"],2
 function W(code, day) { var w = WMO[code] || ["🌡️","🌡️",""]; return { ico: day === 0 ? w[1] : w[0], txt: w[2] }; }
 /* Temperatur mit Gradzeichen-Männchen; Regen/Schnee im Hintergrund */
 function zeigeTemp(t, k) {
-  $("wline").innerHTML = '<div class="tbig"><span class="num">' + t + '</span><span class="deg">' + Kleidung.svg(k.outfit, k.schirm) + '</span></div>';
-  Regen.set(k.wetterJetzt);
+  var regen = k.wetterJetzt === "regen", fx = "";
+  if (regen) {
+    // Tropfen über dem Schirm: Position in %, Art (c = Mitte, m, e = Rand), Dauer, Verzögerung
+    [[4, "e", 2.3, 0], [14, "m", 2.0, 1.1], [25, "m", 2.2, .4], [36, "c", 1.9, 1.5], [47, "c", 2.1, .8], [58, "c", 2.0, 0.1], [69, "m", 2.3, 1.3], [80, "m", 1.9, .6], [92, "e", 2.2, 1.8]]
+      .forEach(function (d) { fx += '<i class="' + d[1] + '" style="left:' + d[0] + '%;animation-duration:' + d[2] + 's;animation-delay:' + d[3] + 's"></i>'; });
+    fx = '<span class="drops">' + fx + '</span><span class="drip" style="left:27%"></span><span class="drip" style="left:96%;animation-delay:1.7s"></span>';
+  } else if (k.wetterJetzt === "schnee") {
+    for (var i = 0; i < 9; i++) fx += '<i style="left:' + (5 + i * 11) + '%;animation-delay:' + (i * 0.7 % 6).toFixed(1) + 's;animation-duration:' + (5 + (i % 3)) + 's"></i>';
+    fx = '<span class="flakes">' + fx + '</span>';
+  }
+  $("wline").innerHTML = '<div class="temp"><span class="num">' + t + '</span><span class="deg">' + Kleidung.svg(k.outfit, k.schirm || regen) + fx + '</span></div>';
 }
 function loadWeather() {
   var url = "https://api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LON +
