@@ -219,28 +219,31 @@
   .cbtn.run { background: rgba(255,159,10,.9); color: #1c1b22; padding: 0 20px 0 14px; }
   .cbtn.done { background: var(--coral); color: #fff; padding: 0 20px 0 14px; animation: pulse 1s infinite; }
   @keyframes pulse { 50% { transform: scale(1.08); } }
-  /* ---------- Timer wie im Kontrollzentrum: orange Skala zum Wischen ---------- */
-  .sheet { position: fixed; inset: 0; background: rgba(10,10,16,.55); z-index: 10; display: none; align-items: center; justify-content: center; }
+  /* ---------- Timer: fährt oben wie eine Dynamic Island heraus ---------- */
+  .sheet { position: fixed; inset: 0; background: rgba(0,0,0,.22); z-index: 10; display: none; align-items: flex-start; justify-content: center; }
   .sheet.open { display: flex; }
-  .sheetbox { background: #000; border-radius: 46px; padding: 30px 0 30px; width: 640px; box-shadow: 0 30px 90px rgba(0,0,0,.55); color: #ff9f0a; }
-  .ruler { position: relative; height: 104px; overflow-x: scroll; overflow-y: hidden; -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory; scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+  .sheetbox { margin-top: 10px; width: 440px; background: #000; border-radius: 34px; padding: 16px 0 16px; color: #ff9f0a;
+    box-shadow: 0 18px 50px rgba(0,0,0,.45); transform-origin: 50% 0; animation: island .42s cubic-bezier(.2,1.25,.35,1); }
+  .sheet.closing .sheetbox { animation: islandZu .24s ease-in forwards; }
+  @keyframes islandZu { to { transform: scale(.32, .22); opacity: 0; } }
+  @keyframes island { 0% { transform: scale(.32, .22); opacity: .5; } 60% { opacity: 1; } 100% { transform: none; } }
+  .ruler { position: relative; height: 58px; overflow-x: scroll; overflow-y: hidden; -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
   .ruler::-webkit-scrollbar { display: none; }
-  .rin { position: relative; height: 100%; display: flex; padding: 0 313px; }
-  .tk { flex: none; width: 14px; height: 100%; position: relative; scroll-snap-align: center; }
-  .tk i { position: absolute; left: 5.5px; top: 46px; width: 3px; height: 52px; border-radius: 2px; background: #ff9f0a; opacity: .32; transition: opacity .12s; }
+  .rin { position: relative; height: 100%; display: flex; padding: 0 215px; }
+  .tk { flex: none; width: 10px; height: 100%; position: relative; scroll-snap-align: center; }
+  .tk i { position: absolute; left: 4px; top: 25px; width: 2px; height: 30px; border-radius: 1px; background: #ff9f0a; opacity: .3; }
   .tk.on i { opacity: 1; }
-  .tk b { position: absolute; left: 50%; top: 0; transform: translateX(-50%); font-size: 30px; font-weight: 500; color: #ff9f0a; opacity: .4; white-space: nowrap; }
+  .tk b { position: absolute; left: 50%; top: 0; transform: translateX(-50%); font-size: 17px; font-weight: 500; color: #ff9f0a; opacity: .4; white-space: nowrap; }
   .tk.on b { opacity: 1; }
-  .tri { width: 0; height: 0; margin: 4px auto 0; border-left: 11px solid transparent; border-right: 11px solid transparent; border-bottom: 17px solid #ff9f0a; border-radius: 3px; }
-  .tfoot { display: flex; align-items: flex-end; justify-content: space-between; padding: 18px 42px 0; }
-  .tbtns { display: flex; gap: 10px; padding-bottom: 12px; }
-  .tbtns button { font: inherit; font-size: 26px; font-weight: 500; border: 0; border-radius: 999px; padding: 14px 30px; background: rgba(255,159,10,.2); color: #ff9f0a; }
-  .tbtns button.sec { background: rgba(255,255,255,.12); color: #fff; }
-  .sheet.running .tbtns button { font-size: 22px; padding: 13px 22px; }
-  .sheet.running .tbig { font-size: 92px; }
-  .tbig { font-size: 104px; font-weight: 300; letter-spacing: -2px; line-height: 1; color: #ff9f0a; }
-  .tsub { font-size: 18px; color: rgba(255,159,10,.7); text-align: right; margin-top: 4px; min-height: 22px; }
+  .tri { width: 0; height: 0; margin: 3px auto 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 10px solid #ff9f0a; }
+  .tfoot { display: flex; align-items: center; justify-content: space-between; padding: 6px 24px 0; }
+  .tbtns { display: flex; gap: 8px; }
+  .tbtns button { font: inherit; font-size: 17px; font-weight: 600; border: 0; border-radius: 999px; padding: 10px 18px; background: rgba(255,159,10,.2); color: #ff9f0a; }
+  .tbtns button.sec { background: rgba(255,255,255,.13); color: #fff; }
+  .tbig { font-size: 50px; font-weight: 300; letter-spacing: -1px; line-height: 1; color: #ff9f0a; text-align: right; }
+  .tsub { font-size: 13px; color: rgba(255,159,10,.7); text-align: right; margin-top: 2px; }
+  .tsub:empty { display: none; }
   .ruler, .tri { transition: opacity .25s; }
   .sheet.running .ruler, .sheet.running .tri { opacity: .25; pointer-events: none; }
 </style>
@@ -724,7 +727,7 @@ var tTotal = 0, tWahl = +(localStorage.getItem("timer.min") || 15);
 var IC_TIMER = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M16 4.5 A11.5 11.5 0 1 1 7.9 7.9"/><path d="M16 16 L10.6 9.6" stroke-width="3.2"/></svg>';
 function fmtT(s) { s = Math.max(0, Math.ceil(s)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ":" + pad(m) : pad(m)) + ":" + pad(s % 60); }
 /* Skala 0–120 Minuten */
-var TK = 14, TMAX = 120;
+var TK = 10, TMAX = 120;
 (function () {
   var h = "";
   for (var i = 0; i <= TMAX; i++) h += '<div class="tk">' + (i % 5 === 0 ? '<b class="num">' + i + '</b>' : '') + '<i></i></div>';
@@ -766,7 +769,11 @@ $("fab").addEventListener("click", function () {
   poke(); tModus();
   if (!tRun && !tLeft) { $("ruler").scrollLeft = tWahl * TK; skalaMalen(tWahl); $("tbig").textContent = fmtT(tWahl * 60); }
 });
-$("sheet").addEventListener("click", function (e) { if (e.target === this) this.className = "sheet"; });
+function islandZu() {
+  var sh = $("sheet"); if (sh.className.indexOf("open") < 0) return;
+  sh.className += " closing"; setTimeout(function () { sh.className = "sheet"; }, 230);
+}
+$("sheet").addEventListener("click", function (e) { if (e.target === this) islandZu(); });
 function klingelt() { var d = new Date(tEnd); $("tsub").textContent = "Klingelt um " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + " Uhr"; }
 $("tGo").addEventListener("click", function () {
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.resume) actx.resume(); } catch (e) {}
@@ -777,7 +784,7 @@ $("tGo").addEventListener("click", function () {
     if (!tWahl) return;
     localStorage.setItem("timer.min", tWahl);
     tTotal = tWahl * 60; tEnd = Date.now() + tTotal * 1000; tRun = true; klingelt();
-    setTimeout(function () { $("sheet").className = "sheet"; }, 700);
+    setTimeout(islandZu, 900);
   }
   tModus(); tDraw();
 });
