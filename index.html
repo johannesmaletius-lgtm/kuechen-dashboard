@@ -406,7 +406,7 @@ setInterval(function () {
 }, 1000);
 
 /* ---------- Wetter ---------- */
-var WMO = {0:["☀️","🌙","Klar"],1:["🌤️","🌙","Überwiegend klar"],2:["⛅","☁️","Teils bewölkt"],3:["☁️","☁️","Bedeckt"],45:["🌫️","🌫️","Nebel"],48:["🌫️","🌫️","Reifnebel"],
+var WMO = {0:["☀️","🌙","Klar"],1:["🌤️","🌙","Überwiegend klar"],2:["⛅","☁️","Teils bewölkt"],3:["☁️","☁️","Bedeckt"],45:["☁️","☁️","Nebel"],48:["☁️","☁️","Reifnebel"],
   51:["🌦️","🌧️","Leichter Niesel"],53:["🌦️","🌧️","Niesel"],55:["🌧️","🌧️","Starker Niesel"],56:["🌧️","🌧️","Gefrierender Niesel"],57:["🌧️","🌧️","Gefrierender Niesel"],
   61:["🌧️","🌧️","Leichter Regen"],63:["🌧️","🌧️","Regen"],65:["🌧️","🌧️","Starker Regen"],66:["🌧️","🌧️","Gefrierender Regen"],67:["🌧️","🌧️","Gefrierender Regen"],
   71:["🌨️","🌨️","Leichter Schnee"],73:["🌨️","🌨️","Schnee"],75:["❄️","❄️","Starker Schnee"],77:["🌨️","🌨️","Schneegriesel"],80:["🌦️","🌧️","Schauer"],81:["🌧️","🌧️","Schauer"],
@@ -510,7 +510,7 @@ function loadStop(st) {
         out.push({ richtung: richtung(roh), dest: roh.replace(/\s*-\s*weiter als Linie.*$/i, "").replace(/\s+via\s+.*$/i, ""), plan: plan, real: est || plan, rt: !!est });
       });
       out.sort(function (a, b) { return a.real - b.real; });
-      return out.filter(function (x) { return x.real - Date.now() > -60000; }).slice(0, 4);
+      return out.filter(function (x) { return x.real - Date.now() > -60000; }).slice(0, 3);
     });
 }
 var busData = null;
@@ -610,7 +610,7 @@ loadZiele(); setInterval(loadZiele, 60000);
 function loadBus() {
   Promise.all(STOPS.map(function (s) { return loadStop(s).catch(function () { return null; }); })).then(function (r) {
     busData = r; renderBus();
-    var d = new Date(); $("stamp").textContent = "Aktualisiert " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + " Uhr · Echtzeitdaten vom RVV, wo verfügbar";
+    var d = new Date(); $("stamp").textContent = "Aktualisiert " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + " Uhr";
   });
 }
 loadBus(); setInterval(loadBus, 45000); setInterval(renderBus, 15000);
