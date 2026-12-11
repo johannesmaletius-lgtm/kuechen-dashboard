@@ -42,7 +42,6 @@
   /* ---------- Slide 1: Übersicht ---------- */
   .home { flex: 1; display: flex; gap: 48px; }
   .home-left { flex: 1.25; display: flex; flex-direction: column; justify-content: flex-start; padding-top: 6px; min-width: 0; }
-  .home-left .panel { margin-top: auto; }
   .greet { font-size: 24px; color: var(--soft); font-weight: 400; }
   .clock { font-size: 150px; font-weight: 200; line-height: .95; letter-spacing: -6px; margin: 6px 0 10px -6px; }
   .today { font-size: 28px; font-weight: 300; color: var(--soft); }
@@ -67,7 +66,10 @@
   .wline .ico { font-size: 64px; }
   .wline .t { font-size: 58px; font-weight: 200; }
   .wline .d { font-size: 19px; color: var(--soft); line-height: 1.4; }
-  .home-right { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+  .home-right { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: 14px; padding-top: 6px; min-width: 0; }
+  .busrow { display: flex; gap: 10px; }
+  .busrow .grp { min-width: 0; }
+  .busrow .grp.hbf { flex: 2; } .busrow .grp.uni { flex: 1; padding-left: 10px; border-left: 1px solid var(--hair); }
   .panel { background: var(--glass); border-radius: 26px; padding: 20px 22px; }
   .panel h3 { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); font-weight: 600; margin-bottom: 12px; }
   .nx { display: flex; gap: 10px; }
@@ -78,7 +80,7 @@
   .nx .m small { font-size: 15px; color: var(--soft); margin-left: 2px; letter-spacing: 0; }
   .nx .badge { min-width: 30px; height: 24px; font-size: 14px; border-radius: 8px; }
   .nx .at { font-size: 13px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-  .nx .late { color: var(--coral); }
+  .nx .late { color: var(--coral); font-size: 13px; font-weight: 600; letter-spacing: 0; margin-left: 3px; vertical-align: 14px; }
   .badge { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 32px; border-radius: 10px;
     font-weight: 700; font-size: 17px; color: #17151c; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -201,12 +203,14 @@
           <div class="clock num" id="clock">--:--</div>
           <div class="today" id="today"></div>
           <div class="wline" id="wline"></div>
-          <div class="panel"><h3 id="homeShopTitle">Einkaufsliste</h3><div class="chips" id="homeShop"></div></div>
-        </div>
+          </div>
         <div class="home-right">
-          <div class="panel"><h3>Nächster Bus → Hauptbahnhof</h3><div class="nx" id="toHbf"><div class="empty">Lade …</div></div></div>
-          <div class="panel"><h3>Nächster Bus → Uni</h3><div class="nx" id="toUni"><div class="empty">Lade …</div></div></div>
-          <div class="panel" id="homeMusic" style="display:none"></div>
+          <div class="panel"><div class="busrow">
+            <div class="grp hbf"><h3>Bus → Hauptbahnhof</h3><div class="nx" id="toHbf"><div class="empty">Lade …</div></div></div>
+            <div class="grp uni"><h3>Bus → Uni</h3><div class="nx" id="toUni"><div class="empty">Lade …</div></div></div>
+          </div></div>
+          <div class="panel"><h3 id="homeShopTitle">Einkaufsliste</h3><div class="chips" id="homeShop"></div></div>
+          <div class="panel"><h3>Musik</h3><div id="homeMusic"></div></div>
         </div>
       </div>
     </section>
@@ -449,7 +453,7 @@ function loadStop(st) {
 }
 var busData = null;
 function renderBus() {
-  if (!busData) { renderZiel("toHbf", zielData.hbf); renderZiel("toUni", zielData.uni); return; }
+  if (!busData) { renderZiel("toHbf", zielData.hbf, 2); renderZiel("toUni", zielData.uni, 1); return; }
   var now = Date.now(), board = "", mini = "";
   STOPS.forEach(function (st, i) {
     var deps = busData[i];
@@ -466,7 +470,7 @@ function renderBus() {
     board += '</div>';
   });
   $("board").innerHTML = board;
-  renderZiel("toHbf", zielData.hbf); renderZiel("toUni", zielData.uni);
+  renderZiel("toHbf", zielData.hbf, 2); renderZiel("toUni", zielData.uni, 1);
 }
 
 /* ---------- Übersicht: nächste Busse zu einem Ziel (nur direkte Fahrten unserer Linien) ---------- */
@@ -496,16 +500,15 @@ function loadZiel(key) {
     renderBus();
   });
 }
-function renderZiel(el, list) {
+function renderZiel(el, list, n) {
   if (!list) return;
   var now = Date.now();
-  var next = list.filter(function (x) { return x.real - now > -30000; }).slice(0, 3);
+  var next = list.filter(function (x) { return x.real - now > -30000; }).slice(0, n || 2);
   $(el).innerHTML = next.length ? next.map(function (x, i) {
     var m = Math.round((x.real - now) / 60000), late = Math.round((x.real - x.plan) / 60000);
     return '<div class="c' + (i === 0 ? " first" : "") + '"><div class="top"><span class="m num">' + (m <= 0 ? "jetzt" : m < 60 ? m + "<small>Min</small>" : pad(x.real.getHours()) + ":" + pad(x.real.getMinutes())) +
-      '</span><span class="badge" style="background:' + x.st.color + '">' + x.st.line + '</span></div><div class="at">' + esc(x.st.kurz) +
-      (late > 0 ? ' · <span class="late">+' + late + '</span>' : '') + '</div></div>';
-  }).join("") : '<div class="empty">Gerade keine direkte Verbindung.</div>';
+      (late > 0 ? '<sup class="late">+' + late + '</sup>' : '') + '</span><span class="badge" style="background:' + x.st.color + '">' + x.st.line + '</span></div><div class="at">' + esc(x.st.kurz) + '</div></div>';
+  }).join("") : '<div class="empty">Gerade keine.</div>';
 }
 function loadZiele() { loadZiel("hbf"); loadZiel("uni"); }
 loadZiele(); setInterval(loadZiele, 60000);
@@ -627,17 +630,21 @@ var sp = null, spAt = 0, spNote = "", spDevs = null;
 function mmss(ms) { var s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ":" + pad(s % 60); }
 function spItem() { return sp && sp.item ? sp.item : null; }
 function spCover(it) { var im = it && ((it.album && it.album.images) || it.images || (it.show && it.show.images)); return im && im.length ? im[0].url : ""; }
+function hmLeer() {
+  $("homeMusic").innerHTML = '<div class="hm"><div class="c" style="display:flex;align-items:center;justify-content:center;font-size:26px">🎧</div>' +
+    '<div class="x">Gerade läuft nichts<small>' + (Spotify.angemeldet() ? "Tippen, um Musik zu starten" : "Spotify verbinden") + '</small></div><button data-go="4">▶</button></div>';
+}
 function renderMusik() {
   var el = $("music"), hm = $("homeMusic");
   if (!Spotify.konfiguriert()) {
     el.innerHTML = '<div class="cover">🎧</div><div class="minfo"><div class="t">Spotify steuern</div><div class="a">Sobald die Spotify-Verbindung eingerichtet ist, siehst und steuerst du hier, was läuft. Bis dahin öffnen die Knöpfe unten die Apps.</div></div>';
-    hm.style.display = "none"; return;
+    hmLeer(); return;
   }
   if (!Spotify.angemeldet()) {
     el.innerHTML = '<div class="cover">🎧</div><div class="minfo"><div class="t">Mit Spotify verbinden</div><div class="a">Einmal anmelden, danach bleibt das iPad verbunden.</div>' +
       '<div class="ctrl"><button class="pp" style="width:auto;padding:0 28px;border-radius:999px;font-size:20px;font-weight:700" id="spLogin">Verbinden</button></div></div>';
     $("spLogin").onclick = function () { Spotify.login(); };
-    hm.style.display = "none"; return;
+    hmLeer(); return;
   }
   var it = spItem(), playing = sp && sp.is_playing;
   var prog = sp ? sp.progress_ms + (playing ? Date.now() - spAt : 0) : 0, dur = it ? it.duration_ms : 0;
@@ -655,8 +662,7 @@ function renderMusik() {
   if (it) {
     hm.innerHTML = '<div class="hm"><div class="c" style="background-image:url(' + spCover(it) + ')"></div><div class="x">' + esc(it.name) + '<small>' + esc(artist) + '</small></div>' +
       '<button data-sp="pp">' + (playing ? "❚❚" : "▶") + '</button></div>';
-    hm.style.display = "";
-  } else hm.style.display = "none";
+  } else hmLeer();
 }
 function spFehler(e) {
   spNote = e.status === 403 ? "Steuern geht nur mit Spotify Premium." : e.message === "NO_ACTIVE_DEVICE" || e.status === 404 ? "Kein Gerät aktiv – tippe auf „Gerät wechseln“." : e.message === "login" ? "" : "Spotify antwortet gerade nicht.";
@@ -683,6 +689,11 @@ document.addEventListener("click", function (e) {
   if (t.getAttribute("data-dev")) { spDevs = null; Spotify.transfer(t.getAttribute("data-dev")).then(function () { setTimeout(pollMusik, 900); }).catch(spFehler); return; }
   spCmd(t.getAttribute("data-sp"));
 });
+$("homeMusic").addEventListener("click", function (e) {
+  if (e.target.closest && e.target.closest("[data-sp]")) return;   // Play/Pause direkt
+  poke(); go(4);
+});
+hmLeer();
 Spotify.ready().then(pollMusik);
 setInterval(function () { if (cur === 0 || cur === 4) pollMusik(); }, 5000);
 setInterval(function () { if (sp && sp.is_playing && cur === 4) renderMusik(); }, 1000);
