@@ -478,6 +478,7 @@
           <div class="greet" id="greet">Hallo</div>
           <div class="clock num" id="clock">--:--</div>
           <div class="today" id="today"></div>
+          <div class="wwarn" id="homeWarn"></div>
           <div class="wline" id="wline"></div>
           <div class="panel news"><h3><i>📰</i>Tagesschau</h3><div id="homeNews"><div class="empty">Lade …</div></div></div>
         </div>
@@ -565,6 +566,9 @@
 <script src="shared/gruppen.js"></script>
 <script src="shared/spotify.js"></script>
 <script src="shared/muell.js"></script>
+<script src="shared/feiertage.js"></script>
+<script src="shared/wetterplus.js"></script>
+<script src="shared/nacht.js"></script>
 <script>
 /* ===================== EINSTELLUNGEN ===================== */
 var LAT = 49.0134, LON = 12.1016;
@@ -593,7 +597,8 @@ function sky() {
   else                        c = ["#0f1222", "#1d2140", "#33304f"];  // Nacht
   var r = document.documentElement.style;
   r.setProperty("--sky1", c[0]); r.setProperty("--sky2", c[1]); r.setProperty("--sky3", c[2]);
-  $("greet").textContent = h < 5 ? "Gute Nacht" : h < 11 ? "Guten Morgen" : h < 17 ? "Hallo" : h < 22 ? "Guten Abend" : "Gute Nacht";
+  var fh = window.Feiertage ? Feiertage.hinweis() : null;
+  $("greet").textContent = (h < 5 ? "Gute Nacht" : h < 11 ? "Guten Morgen" : h < 17 ? "Hallo" : h < 22 ? "Guten Abend" : "Gute Nacht") + (fh ? " · " + fh.text : "");
 }
 
 /* ---------- Uhr ---------- */
@@ -685,7 +690,7 @@ function renderOrte() {
 $("wOrte").addEventListener("click", function (e) {
   var b = e.target.closest && e.target.closest("[data-ort]"); if (!b) return;
   poke(); wOrt = b.getAttribute("data-ort"); localStorage.setItem("wetter.ort", wOrt); renderOrte();
-  $("wfull").style.opacity = .4; loadWeather();
+  $("wfull").style.opacity = .4; loadWeather(); loadPlus();
 });
 renderOrte();
 function loadWeather() {
@@ -697,15 +702,17 @@ function ladeWetter(ort, home, slide) {
     "&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m" +
     "&hourly=temperature_2m,weather_code,precipitation_probability,is_day,apparent_temperature,precipitation,wind_speed_10m" +
     "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max" +
+    "&minutely_15=precipitation,snowfall&forecast_minutely_15=9" +
     "&timezone=Europe%2FBerlin&forecast_days=7";
   fetch(url).then(function (r) { return r.json(); }).then(function (w) {
     var c = w.current, d = w.daily, h = w.hourly, now = W(c.weather_code, c.is_day);
     var sr = d.sunrise[0].slice(11, 16), ss = d.sunset[0].slice(11, 16);
+    var rg = WetterPlus.regen(w), rgZeile = rg ? '<br><span style="color:#9cc8ff">' + (rg.nass ? "🌧️ " : "🌂 ") + rg.text + '</span>' : "";
     if (home) {
     var k = { outfit: "winter", schirm: false, wetterJetzt: null };
     try { k = Kleidung.ausOpenMeteo(w, 12); } catch (e) {}
     zeigeTemp(Math.round(c.temperature_2m), k);
-    $("wline").insertAdjacentHTML("beforeend", '<div class="d">' + now.ico + ' ' + now.txt + '<br>' + Math.round(d.temperature_2m_min[0]) + '° bis ' + Math.round(d.temperature_2m_max[0]) + '° · Regen ' + (d.precipitation_probability_max[0] || 0) + ' %</div>');
+    $("wline").insertAdjacentHTML("beforeend", '<div class="d">' + now.ico + ' ' + now.txt + '<br>' + Math.round(d.temperature_2m_min[0]) + '° bis ' + Math.round(d.temperature_2m_max[0]) + '° · Regen ' + (d.precipitation_probability_max[0] || 0) + ' %' + rgZeile + '</div>');
     }
     if (!slide || ort.id !== wOrt) return;
     // stündlich ab jetzt
@@ -724,12 +731,30 @@ function ladeWetter(ort, home, slide) {
         '</div><div class="r num">' + Math.round(d.temperature_2m_max[j]) + '° <span>' + Math.round(d.temperature_2m_min[j]) + '°</span></div><div class="p">💧 ' + (d.precipitation_probability_max[j] || 0) + ' %</div></div>';
     }
     $("wfull").innerHTML = '<div class="wtop"><div class="ico">' + now.ico + '</div><div class="t num">' + Math.round(c.temperature_2m) + '°</div><div class="d">' + now.txt +
-      '<br>Gefühlt ' + Math.round(c.apparent_temperature) + '° · Wind ' + Math.round(c.wind_speed_10m) + ' km/h<br>☀︎ ' + sr + ' · ☾ ' + ss + '</div></div>' +
+      '<br>Gefühlt ' + Math.round(c.apparent_temperature) + '° · Wind ' + Math.round(c.wind_speed_10m) + ' km/h<br>☀︎ ' + sr + ' · ☾ ' + ss + rgZeile + '</div>' +
+      '<div class="wside" id="wside">' + (plusHtml[ort.id] || "") + '</div></div>' +
       '<div class="hours">' + hours + '</div><div class="days">' + days + '</div>';
     $("wfull").style.opacity = "";
   }).catch(function () { if (!slide) return; $("wfull").style.opacity = ""; $("wfull").innerHTML = '<div class="empty">Wetter gerade nicht erreichbar.</div>'; });
 }
 loadWeather(); setInterval(loadWeather, 15 * 60 * 1000);
+
+/* Warnungen des DWD, Pollen, UV, Luft (shared/wetterplus.js) */
+var plusHtml = {}, plusWarn = {};
+function loadPlus() {
+  var home = ORTE[0], ort = ortVon(wOrt), orte = ort.id === home.id ? [home] : [home, ort];
+  orte.forEach(function (o) {
+    var warn = WetterPlus.warnungen(o.lat, o.lon).catch(function () { return plusWarn[o.id] || []; });
+    var luft = WetterPlus.luft(o.lat, o.lon).catch(function () { return null; });
+    Promise.all([warn, luft]).then(function (r) {
+      plusWarn[o.id] = r[0];
+      plusHtml[o.id] = WetterPlus.seitenHtml(r[0], r[1]);
+      if (o.id === home.id) WetterPlus.warnZeile($("homeWarn"), r[0]);
+      if (o.id === wOrt && $("wside")) $("wside").innerHTML = plusHtml[o.id];
+    });
+  });
+}
+loadPlus(); setInterval(loadPlus, 10 * 60 * 1000);
 
 /* ---------- Busse (Bahnland Bayern / RVV, per JSONP) ---------- */
 var jn = 0;
