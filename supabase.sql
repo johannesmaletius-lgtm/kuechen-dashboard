@@ -62,3 +62,10 @@ grant execute on function public.einkauf_liste(text), public.einkauf_hinzu(text,
 -- alter table einkauf_artikel add column gruppe text default 'wg' check (gruppe in ('wg','nm','ja'));
 -- Tabelle einkauf_fragen (von, gruppe, artikel uuid[], erledigt) und Funktionen
 -- einkauf_frage, einkauf_fragen_offen, einkauf_frage_erledigt; einkauf_hinzu hat jetzt p_gruppe.
+
+-- ===== Erweiterung Dezember 2026: wer hat's draufgesetzt + wie oft gekauft (eingespielt) =====
+-- alter table einkauf_artikel add column von text not null default '' check (char_length(von) <= 30);
+-- alter table einkauf_artikel add column anzahl integer not null default 0;
+-- einkauf_liste liefert zusätzlich von, anzahl.
+-- einkauf_hinzu(p_code, p_name, p_spec, p_vielleicht, p_gruppe, p_von default '') merkt sich, wer den Artikel draufgesetzt hat.
+-- einkauf_status zählt anzahl hoch, wenn ein Artikel von 'needed' auf 'recent' (gekauft) wechselt.
