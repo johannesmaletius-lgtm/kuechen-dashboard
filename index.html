@@ -67,20 +67,31 @@
   .wline .t { font-size: 58px; font-weight: 200; }
   .wline .d { font-size: 19px; color: var(--soft); line-height: 1.4; }
   .home-right { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: 14px; padding-top: 6px; min-width: 0; }
-  .busrow { display: flex; gap: 10px; }
-  .busrow .grp { min-width: 0; }
-  .busrow .grp.hbf { flex: 2; } .busrow .grp.uni { flex: 1; padding-left: 10px; border-left: 1px solid var(--hair); }
   .panel { background: var(--glass); border-radius: 26px; padding: 20px 22px; }
   .panel h3 { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); font-weight: 600; margin-bottom: 12px; }
-  .nx { display: flex; gap: 10px; }
-  .nx .c { flex: 1; background: rgba(255,255,255,.07); border-radius: 18px; padding: 10px 12px; min-width: 0; }
-  .nx .c.first { background: rgba(255,255,255,.16); }
-  .nx .top { display: flex; align-items: baseline; justify-content: space-between; }
-  .nx .m { font-size: 34px; font-weight: 300; letter-spacing: -1px; }
-  .nx .m small { font-size: 15px; color: var(--soft); margin-left: 2px; letter-spacing: 0; }
-  .nx .badge { min-width: 30px; height: 24px; font-size: 14px; border-radius: 8px; }
-  .nx .at { font-size: 13px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-  .nx .late { color: var(--coral); font-size: 13px; font-weight: 600; letter-spacing: 0; margin-left: 3px; vertical-align: 14px; }
+  /* Bus-Karten Übersicht */
+  .busrow { display: flex; gap: 14px; }
+  .zk { flex: 1; min-width: 0; background: var(--glass); border-radius: 26px; padding: 18px 20px 16px; }
+  .zk h3 { display: flex; align-items: center; gap: 7px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); font-weight: 600; margin-bottom: 8px; }
+  .zk h3 b { color: var(--soft); font-weight: 600; }
+  .zk .hero { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .zk .m { font-size: 46px; font-weight: 300; letter-spacing: -1.5px; line-height: 1.05; white-space: nowrap; }
+  .zk .m small { font-size: 18px; color: var(--soft); margin-left: 3px; letter-spacing: 0; }
+  .zk .m.jetzt { color: var(--amber); font-weight: 400; }
+  .zk .late { color: var(--coral); font-size: 14px; font-weight: 600; letter-spacing: 0; margin-left: 5px; vertical-align: 20px; }
+  .zk .badge { min-width: 38px; height: 30px; font-size: 16px; border-radius: 9px; }
+  .zk .at { font-size: 15px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .zk .dann { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--hair);
+    font-size: 15px; color: var(--faint); white-space: nowrap; }
+  .zk .dann b { color: var(--soft); font-weight: 500; }
+  .zk .dann .badge { min-width: 26px; height: 20px; font-size: 12px; border-radius: 6px; margin-left: 6px; vertical-align: 1px; }
+  /* Müll */
+  .muell { display: flex; gap: 10px; }
+  .mu { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 4px 0; }
+  .mu .dot { width: 14px; height: 38px; border-radius: 7px; flex: none; }
+  .mu .x { min-width: 0; font-size: 17px; font-weight: 600; white-space: nowrap; }
+  .mu .x small { display: block; font-size: 14px; font-weight: 400; color: var(--soft); }
+  .mu.bald .x small { color: var(--amber); font-weight: 600; }
   .badge { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 32px; border-radius: 10px;
     font-weight: 700; font-size: 17px; color: #17151c; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -101,11 +112,19 @@
   .row .clk { font-size: 17px; color: var(--faint); }
   .row .dest { font-size: 17px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
   .row .late { color: var(--coral); font-weight: 600; }
+  .row .dest { display: flex; align-items: center; }
+  .row .dn { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .row .ri { flex: none; display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px; font-size: 14px; font-weight: 600; vertical-align: 1px; }
+  .row .ri.hbf { background: rgba(255,195,107,.22); color: var(--amber); }
+  .row .ri.uni { background: rgba(143,227,176,.2); color: var(--mint); }
   .row .ontime { color: var(--mint); }
   .row.now .mins { color: var(--amber); font-weight: 400; }
   .stamp { margin-top: 12px; color: var(--faint); font-size: 13px; }
 
   /* ---------- Slide 3: Wetter ---------- */
+  .seg { display: inline-flex; background: var(--glass); border-radius: 999px; padding: 4px; gap: 2px; }
+  .seg button { font: inherit; font-size: 16px; font-weight: 600; border: 0; border-radius: 999px; padding: 9px 18px; background: none; color: var(--soft); }
+  .seg button.on { background: var(--ink); color: #1c1b22; }
   .wtop { display: flex; align-items: flex-end; gap: 26px; margin-bottom: 26px; }
   .wtop .ico { font-size: 96px; line-height: 1; }
   .wtop .t { font-size: 110px; font-weight: 100; line-height: .9; letter-spacing: -4px; }
@@ -205,12 +224,13 @@
           <div class="wline" id="wline"></div>
           </div>
         <div class="home-right">
-          <div class="panel"><div class="busrow">
-            <div class="grp hbf"><h3>Bus → Hauptbahnhof</h3><div class="nx" id="toHbf"><div class="empty">Lade …</div></div></div>
-            <div class="grp uni"><h3>Bus → Uni</h3><div class="nx" id="toUni"><div class="empty">Lade …</div></div></div>
-          </div></div>
+          <div class="busrow">
+            <div class="zk"><h3>🚌 <b>Hauptbahnhof</b></h3><div id="toHbf"><div class="empty">Lade …</div></div></div>
+            <div class="zk"><h3>🎓 <b>Uni</b></h3><div id="toUni"><div class="empty">Lade …</div></div></div>
+          </div>
           <div class="panel"><h3 id="homeShopTitle">Einkaufsliste</h3><div class="chips" id="homeShop"></div></div>
           <div class="panel"><h3>Musik</h3><div id="homeMusic"></div></div>
+          <div class="panel"><h3>Müll</h3><div class="muell" id="homeMuell"></div></div>
         </div>
       </div>
     </section>
@@ -225,8 +245,8 @@
 
     <!-- 3 Wetter -->
     <section class="slide">
-      <div class="kicker">Regensburg</div>
-      <div class="title">Wetter</div>
+      <div style="display:flex;align-items:center"><div><div class="kicker" id="wOrtK">Regensburg</div><div class="title">Wetter</div></div>
+        <div class="seg" id="wOrte" style="margin-left:auto"></div></div>
       <div id="wfull"><div class="empty">Lade Wetter …</div></div>
     </section>
 
@@ -284,6 +304,7 @@
 <script src="shared/rezepte.js"></script>
 <script src="shared/gruppen.js"></script>
 <script src="shared/spotify.js"></script>
+<script src="shared/muell.js"></script>
 <script>
 /* ===================== EINSTELLUNGEN ===================== */
 var LAT = 49.0134, LON = 12.1016;
@@ -390,8 +411,29 @@ function zeigeTemp(t, k) {
   }
   $("wline").innerHTML = '<div class="temp"><span class="num">' + t + '</span><span class="deg">' + Kleidung.svg(k.outfit, k.schirm || regen) + fx + '</span></div>';
 }
+var ORTE = [
+  { id: "rgb", name: "Regensburg", lat: LAT, lon: LON },
+  { id: "alt", name: "Ort 2", lat: 0, lon: 0 },
+  { id: "ke", name: "Ort 3", lat: 0, lon: 0 }
+];
+var wOrt = localStorage.getItem("wetter.ort") || "rgb";
+function ortVon(id) { return ORTE.filter(function (o) { return o.id === id; })[0] || ORTE[0]; }
+function renderOrte() {
+  $("wOrte").innerHTML = ORTE.map(function (o) { return '<button data-ort="' + o.id + '" class="' + (o.id === wOrt ? "on" : "") + '">' + o.name + '</button>'; }).join("");
+  $("wOrtK").textContent = ortVon(wOrt).name;
+}
+$("wOrte").addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("[data-ort]"); if (!b) return;
+  poke(); wOrt = b.getAttribute("data-ort"); localStorage.setItem("wetter.ort", wOrt); renderOrte();
+  $("wfull").style.opacity = .4; loadWeather();
+});
+renderOrte();
 function loadWeather() {
-  var url = "https://api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LON +
+  ladeWetter(ORTE[0], true, wOrt === "rgb");
+  if (wOrt !== "rgb") ladeWetter(ortVon(wOrt), false, true);
+}
+function ladeWetter(ort, home, slide) {
+  var url = "https://api.open-meteo.com/v1/forecast?latitude=" + ort.lat + "&longitude=" + ort.lon +
     "&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m" +
     "&hourly=temperature_2m,weather_code,precipitation_probability,is_day,apparent_temperature,precipitation,wind_speed_10m" +
     "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max" +
@@ -399,10 +441,13 @@ function loadWeather() {
   fetch(url).then(function (r) { return r.json(); }).then(function (w) {
     var c = w.current, d = w.daily, h = w.hourly, now = W(c.weather_code, c.is_day);
     var sr = d.sunrise[0].slice(11, 16), ss = d.sunset[0].slice(11, 16);
+    if (home) {
     var k = { outfit: "winter", schirm: false, wetterJetzt: null };
     try { k = Kleidung.ausOpenMeteo(w, 12); } catch (e) {}
     zeigeTemp(Math.round(c.temperature_2m), k);
     $("wline").insertAdjacentHTML("beforeend", '<div class="d">' + now.ico + ' ' + now.txt + '<br>' + Math.round(d.temperature_2m_min[0]) + '° bis ' + Math.round(d.temperature_2m_max[0]) + '° · Regen ' + (d.precipitation_probability_max[0] || 0) + ' %</div>');
+    }
+    if (!slide || ort.id !== wOrt) return;
     // stündlich ab jetzt
     var start = 0, nowIso = new Date();
     for (var i = 0; i < h.time.length; i++) { if (new Date(h.time[i]) >= new Date(nowIso.getTime() - 3600000)) { start = i; break; } }
@@ -421,7 +466,8 @@ function loadWeather() {
     $("wfull").innerHTML = '<div class="wtop"><div class="ico">' + now.ico + '</div><div class="t num">' + Math.round(c.temperature_2m) + '°</div><div class="d">' + now.txt +
       '<br>Gefühlt ' + Math.round(c.apparent_temperature) + '° · Wind ' + Math.round(c.wind_speed_10m) + ' km/h<br>☀︎ ' + sr + ' · ☾ ' + ss + '</div></div>' +
       '<div class="hours">' + hours + '</div><div class="days">' + days + '</div>';
-  }).catch(function () { $("wfull").innerHTML = '<div class="empty">Wetter gerade nicht erreichbar.</div>'; });
+    $("wfull").style.opacity = "";
+  }).catch(function () { if (!slide) return; $("wfull").style.opacity = ""; $("wfull").innerHTML = '<div class="empty">Wetter gerade nicht erreichbar.</div>'; });
 }
 loadWeather(); setInterval(loadWeather, 15 * 60 * 1000);
 
@@ -445,13 +491,20 @@ function loadStop(st) {
         var t = e.transportation || {};
         if (String(t.number) !== st.line) return;
         var plan = new Date(e.departureTimePlanned), est = e.departureTimeEstimated ? new Date(e.departureTimeEstimated) : null;
-        out.push({ dest: ((t.destination && t.destination.name) || "").replace(/\s*-\s*weiter als Linie.*$/i, "").replace(/\s+via\s+.*$/i, ""), plan: plan, real: est || plan, rt: !!est });
+        var roh = (t.destination && t.destination.name) || "";
+        out.push({ richtung: richtung(roh), dest: roh.replace(/\s*-\s*weiter als Linie.*$/i, "").replace(/\s+via\s+.*$/i, ""), plan: plan, real: est || plan, rt: !!est });
       });
       out.sort(function (a, b) { return a.real - b.real; });
       return out.filter(function (x) { return x.real - Date.now() > -60000; }).slice(0, 4);
     });
 }
 var busData = null;
+/* Fährt diese Linie Richtung Hauptbahnhof oder Uni? */
+function richtung(ziel) {
+  if (/Universit|Klinikum/i.test(ziel)) return "uni";
+  if (/Hauptbahnhof|Hbf|Wutzlhofen|Pentling|Roter-Brach/i.test(ziel)) return "hbf";
+  return null;
+}
 function renderBus() {
   if (!busData) { renderZiel("toHbf", zielData.hbf, 2); renderZiel("toUni", zielData.uni, 1); return; }
   var now = Date.now(), board = "", mini = "";
@@ -465,7 +518,8 @@ function renderBus() {
       var mins = m <= 0 ? "jetzt" : m < 60 ? m + "<small>Min</small>" : pad(x.real.getHours()) + ":" + pad(x.real.getMinutes());
       var info = !x.rt ? "Plan" : late > 0 ? '<span class="late">+' + late + ' Min</span>' : '<span class="ontime">pünktlich</span>';
       board += '<div class="row' + (m <= 3 ? " now" : "") + '"><div class="big"><span class="mins num">' + mins + '</span><span class="clk num">' +
-        pad(x.plan.getHours()) + ":" + pad(x.plan.getMinutes()) + ' · ' + info + '</span></div><div class="dest">→ ' + esc(x.dest) + '</div></div>';
+        pad(x.plan.getHours()) + ":" + pad(x.plan.getMinutes()) + ' · ' + info + '</span></div><div class="dest"><span class="dn">→ ' + esc(x.dest) + '</span>' +
+        (x.richtung ? ' <span class="ri ' + x.richtung + '">→ ' + (x.richtung === "uni" ? "Uni" : "Hauptbahnhof") + '</span>' : '') + '</div></div>';
     });
     board += '</div>';
   });
@@ -500,16 +554,31 @@ function loadZiel(key) {
     renderBus();
   });
 }
+function minsHtml(x, now) {
+  var m = Math.round((x.real - now) / 60000);
+  return m <= 0 ? "jetzt" : m < 60 ? m + "<small>Min</small>" : pad(x.real.getHours()) + ":" + pad(x.real.getMinutes());
+}
 function renderZiel(el, list, n) {
   if (!list) return;
   var now = Date.now();
   var next = list.filter(function (x) { return x.real - now > -30000; }).slice(0, n || 2);
-  $(el).innerHTML = next.length ? next.map(function (x, i) {
-    var m = Math.round((x.real - now) / 60000), late = Math.round((x.real - x.plan) / 60000);
-    return '<div class="c' + (i === 0 ? " first" : "") + '"><div class="top"><span class="m num">' + (m <= 0 ? "jetzt" : m < 60 ? m + "<small>Min</small>" : pad(x.real.getHours()) + ":" + pad(x.real.getMinutes())) +
-      (late > 0 ? '<sup class="late">+' + late + '</sup>' : '') + '</span><span class="badge" style="background:' + x.st.color + '">' + x.st.line + '</span></div><div class="at">' + esc(x.st.kurz) + '</div></div>';
-  }).join("") : '<div class="empty">Gerade keine.</div>';
+  if (!next.length) { $(el).innerHTML = '<div class="empty">Gerade keine direkte Fahrt.</div>'; return; }
+  var a = next[0], late = Math.round((a.real - a.plan) / 60000), m = Math.round((a.real - now) / 60000);
+  var h = '<div class="hero"><span class="m num' + (m <= 0 ? " jetzt" : "") + '">' + minsHtml(a, now) + (late > 0 ? '<span class="late">+' + late + '</span>' : '') +
+    '</span><span class="badge" style="background:' + a.st.color + '">' + a.st.line + '</span></div><div class="at">ab ' + esc(a.st.name) + '</div>';
+  var b = next[1];
+  h += b ? '<div class="dann"><span>danach</span><span><b class="num">' + minsHtml(b, now).replace(/<\/?small>/g, " ") + '</b> <span class="badge" style="background:' + b.st.color + '">' + b.st.line + '</span></span></div>'
+         : '<div class="dann"><span>Abfahrt</span><b class="num">' + pad(a.real.getHours()) + ":" + pad(a.real.getMinutes()) + ' Uhr</b></div>';
+  $(el).innerHTML = h;
 }
+function renderMuell() {
+  $("homeMuell").innerHTML = Muell.naechste().map(function (x) {
+    var d = x.datum, wann = x.tage <= 0 ? "Heute" : x.tage === 1 ? "Morgen · rausstellen!" :
+      DS[d.getDay()] + ", " + d.getDate() + "." + (d.getMonth() + 1) + ". · in " + x.tage + " Tagen";
+    return '<div class="mu' + (x.tage <= 1 ? " bald" : "") + '"><span class="dot" style="background:' + x.art.farbe + '"></span><div class="x">' + x.art.name + '<small>' + wann + '</small></div></div>';
+  }).join("");
+}
+renderMuell(); setInterval(renderMuell, 10 * 60 * 1000);
 function loadZiele() { loadZiel("hbf"); loadZiel("uni"); }
 loadZiele(); setInterval(loadZiele, 60000);
 function loadBus() {
