@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Küche">
+<title>Küche</title>
+<style>
+  :root {
+    --ink: #fbf7f0;
+    --soft: rgba(251,247,240,.66);
+    --faint: rgba(251,247,240,.38);
+    --glass: rgba(255,255,255,.08);
+    --glass2: rgba(255,255,255,.14);
+    --hair: rgba(255,255,255,.12);
+    --amber: #ffc36b;
+    --coral: #ff8a6b;
+    --mint: #8fe3b0;
+    --sky1: #1d2540; --sky2: #3b3357; --sky3: #6b4a5e;   /* wird je nach Tageszeit ersetzt */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; color: var(--ink);
+    font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased; }
+  body { background: linear-gradient(160deg, var(--sky1) 0%, var(--sky2) 55%, var(--sky3) 100%); transition: background 2s; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- Slider ---------- */
+  .viewport { position: fixed; inset: 0; overflow: hidden; z-index: 1; }
+  .track { display: flex; height: 100%; transition: transform .55s cubic-bezier(.2,.8,.2,1); will-change: transform; }
+  .slide { flex: 0 0 100vw; width: 100vw; height: 100%; padding: 34px 44px 64px; display: flex; flex-direction: column; }
+  .dots { position: fixed; left: 0; right: 0; bottom: 20px; display: flex; justify-content: center; gap: 10px; z-index: 5; }
+  .dots button { width: auto; min-width: 0; padding: 8px 14px; border-radius: 999px; background: var(--glass); color: var(--faint);
+    font-size: 14px; font-weight: 600; letter-spacing: .02em; border: 0; }
+  .dots button.on { background: var(--ink); color: #1c1b22; }
+  .kicker { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
+  .title { font-size: 40px; font-weight: 600; letter-spacing: -.5px; margin: 4px 0 22px; }
+
+  /* ---------- Slide 1: Übersicht ---------- */
+  .home { flex: 1; display: flex; gap: 48px; }
+  .home-left { flex: 1.25; display: flex; flex-direction: column; justify-content: center; }
+  .greet { font-size: 24px; color: var(--soft); font-weight: 400; }
+  .clock { font-size: 150px; font-weight: 200; line-height: .95; letter-spacing: -6px; margin: 6px 0 10px -6px; }
+  .today { font-size: 28px; font-weight: 300; color: var(--soft); }
+  .wline { display: flex; align-items: center; gap: 18px; margin-top: 18px; }
+  .tbig { display: flex; align-items: flex-start; font-size: 128px; font-weight: 200; line-height: 1; letter-spacing: -3px; }
+  .tbig .deg { display: block; height: 1.07em; width: .64em; margin: -.065em 0 0 .01em; }
+  .tbig .deg svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .chip.maybe { background: transparent; border: 1.5px dashed rgba(255,255,255,.4); color: var(--soft); }
+  .wline .ico { font-size: 64px; }
+  .wline .t { font-size: 58px; font-weight: 200; }
+  .wline .d { font-size: 19px; color: var(--soft); line-height: 1.4; }
+  .home-right { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+  .panel { background: var(--glass); border-radius: 26px; padding: 20px 22px; }
+  .panel h3 { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); font-weight: 600; margin-bottom: 12px; }
+  .nx { display: flex; gap: 10px; }
+  .nx .c { flex: 1; background: rgba(255,255,255,.07); border-radius: 18px; padding: 10px 12px; min-width: 0; }
+  .nx .c.first { background: rgba(255,255,255,.16); }
+  .nx .top { display: flex; align-items: baseline; justify-content: space-between; }
+  .nx .m { font-size: 34px; font-weight: 300; letter-spacing: -1px; }
+  .nx .m small { font-size: 15px; color: var(--soft); margin-left: 2px; letter-spacing: 0; }
+  .nx .badge { min-width: 30px; height: 24px; font-size: 14px; border-radius: 8px; }
+  .nx .at { font-size: 13px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .nx .late { color: var(--coral); }
+  .badge { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 32px; border-radius: 10px;
+    font-weight: 700; font-size: 17px; color: #17151c; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { background: var(--glass2); border-radius: 999px; padding: 7px 13px; font-size: 17px; }
+  .empty { color: var(--faint); font-size: 17px; }
+
+  /* ---------- Slide 2: Abfahrten ---------- */
+  .board { flex: 1; display: flex; gap: 18px; min-height: 0; }
+  .bcol { flex: 1; background: var(--glass); border-radius: 28px; padding: 22px 22px 14px; display: flex; flex-direction: column; min-width: 0; }
+  .bhead { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .bhead .badge { min-width: 52px; height: 42px; font-size: 22px; border-radius: 13px; }
+  .bhead .stop { font-size: 19px; font-weight: 600; line-height: 1.15; }
+  .bhead .stop small { display: block; font-size: 14px; color: var(--faint); font-weight: 500; }
+  .row { padding: 13px 0; border-top: 1px solid var(--hair); }
+  .row .big { display: flex; align-items: baseline; justify-content: space-between; }
+  .row .mins { font-size: 40px; font-weight: 300; letter-spacing: -1px; }
+  .row .mins small { font-size: 18px; color: var(--soft); margin-left: 4px; letter-spacing: 0; }
+  .row .clk { font-size: 17px; color: var(--faint); }
+  .row .dest { font-size: 17px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .row .late { color: var(--coral); font-weight: 600; }
+  .row .ontime { color: var(--mint); }
+  .row.now .mins { color: var(--amber); font-weight: 400; }
+  .stamp { margin-top: 12px; color: var(--faint); font-size: 13px; }
+
+  /* ---------- Slide 3: Wetter ---------- */
+  .wtop { display: flex; align-items: flex-end; gap: 26px; margin-bottom: 26px; }
+  .wtop .ico { font-size: 96px; line-height: 1; }
+  .wtop .t { font-size: 110px; font-weight: 100; line-height: .9; letter-spacing: -4px; }
+  .wtop .d { font-size: 22px; color: var(--soft); padding-bottom: 10px; line-height: 1.45; }
+  .hours { display: flex; gap: 10px; background: var(--glass); border-radius: 26px; padding: 18px 14px; margin-bottom: 18px; }
+  .hour { flex: 1; text-align: center; font-size: 15px; color: var(--soft); }
+  .hour b { display: block; font-size: 22px; color: var(--ink); font-weight: 500; margin-top: 4px; }
+  .hour span { display: block; font-size: 28px; margin-top: 6px; }
+  .hour i { display: block; font-style: normal; color: #9cc8ff; font-size: 13px; margin-top: 4px; min-height: 16px; }
+  .days { display: flex; gap: 12px; }
+  .day { flex: 1; background: var(--glass); border-radius: 22px; padding: 16px 10px; text-align: center; }
+  .day .n { font-size: 15px; color: var(--soft); font-weight: 600; }
+  .day .i { font-size: 34px; margin: 8px 0; }
+  .day .r { font-size: 18px; }
+  .day .r span { color: var(--faint); }
+  .day .p { font-size: 13px; color: #9cc8ff; margin-top: 4px; }
+
+  /* ---------- Slide 4: Einkauf ---------- */
+  .shop { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .shopbar { display: flex; gap: 10px; margin-bottom: 12px; }
+  .shopbar input { flex: 1; font: inherit; font-size: 21px; color: var(--ink); background: var(--glass2); border: 0; border-radius: 18px;
+    padding: 15px 18px; outline: none; -webkit-user-select: text; user-select: text; -webkit-appearance: none; }
+  .shopbar input::placeholder { color: var(--faint); }
+  .btn { font: inherit; font-size: 19px; font-weight: 600; border: 0; border-radius: 18px; padding: 0 22px; background: var(--ink); color: #1c1b22; }
+  .sugg { display: flex; gap: 8px; flex-wrap: wrap; min-height: 40px; margin-bottom: 14px; }
+  .sugg button { font: inherit; font-size: 16px; border: 0; border-radius: 999px; padding: 8px 14px; background: var(--glass); color: var(--ink); }
+  .shopscroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 20px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 12px; }
+  .tile { position: relative; aspect-ratio: 1 / 1; border-radius: 22px; background: linear-gradient(160deg, #ff8a6b, #e9566a); color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.18); transition: transform .15s, opacity .25s; }
+  .tile:active { transform: scale(.94); }
+  .tile .e { font-size: 46px; line-height: 1.1; }
+  .tile .n { font-size: 16px; font-weight: 600; margin-top: 6px; line-height: 1.15; word-break: break-word; }
+  .tile .s { font-size: 13px; opacity: .85; margin-top: 2px; }
+  .tile.recent { background: var(--glass); box-shadow: none; color: var(--soft); }
+  .tile.recent .e { opacity: .7; }
+  .tile.gone { transform: scale(.6); opacity: 0; }
+  .sect { margin: 22px 0 12px; }
+  .syncnote { font-size: 13px; color: var(--faint); margin-left: auto; align-self: center; }
+
+  /* ---------- Slide 5: Musik ---------- */
+  .music { flex: 1; display: flex; gap: 40px; align-items: center; min-height: 0; }
+  .cover { width: 320px; height: 320px; flex: none; border-radius: 26px; background: var(--glass) center / cover no-repeat; box-shadow: 0 20px 50px rgba(0,0,0,.35);
+    display: flex; align-items: center; justify-content: center; font-size: 90px; }
+  .minfo { flex: 1; min-width: 0; }
+  .minfo .t { font-size: 36px; font-weight: 600; letter-spacing: -.4px; line-height: 1.15; }
+  .minfo .a { font-size: 22px; color: var(--soft); margin-top: 6px; }
+  .mbar { height: 6px; background: var(--glass2); border-radius: 3px; margin: 26px 0 6px; overflow: hidden; }
+  .mbar i { display: block; height: 100%; background: var(--ink); border-radius: 3px; }
+  .mtime { display: flex; justify-content: space-between; font-size: 14px; color: var(--faint); }
+  .ctrl { display: flex; gap: 16px; align-items: center; margin-top: 20px; }
+  .ctrl button { width: 70px; height: 70px; border-radius: 50%; font-size: 26px; background: var(--glass2); color: var(--ink); border: 0; font-family: inherit; }
+  .ctrl button.pp { width: 92px; height: 92px; background: var(--ink); color: #1c1b22; font-size: 34px; }
+  .ctrl button.vol { width: 56px; height: 56px; font-size: 20px; }
+  .mdev { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 15px; color: var(--soft); }
+  .mdev button { font: inherit; font-size: 15px; border: 0; border-radius: 999px; padding: 8px 14px; background: var(--glass2); color: var(--ink); }
+  .mdev button.on { background: #1db954; color: #fff; }
+  .mnote { font-size: 15px; color: var(--coral); margin-top: 12px; min-height: 18px; }
+  .apps { display: flex; gap: 12px; margin-top: 14px; }
+  .appbtn { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 18px; padding: 14px 22px; border-radius: 18px; color: #fff; }
+  .appbtn.sp { background: #1db954; } .appbtn.yt { background: #ff0033; }
+  .hm { display: flex; align-items: center; gap: 14px; }
+  .hm .c { width: 54px; height: 54px; border-radius: 12px; background: var(--glass2) center / cover; flex: none; }
+  .hm .x { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hm .x small { display: block; font-size: 14px; color: var(--soft); font-weight: 400; }
+  .hm button { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--ink); color: #1c1b22; font-size: 18px; }
+
+  /* ---------- Timer ---------- */
+  .fab { position: fixed; right: 24px; bottom: 16px; z-index: 6; font: inherit; font-size: 17px; font-weight: 600; border: 0; border-radius: 999px;
+    padding: 12px 18px; background: var(--glass2); color: var(--ink); }
+  .fab.run { background: var(--amber); color: #1c1b22; }
+  .fab.done { background: var(--coral); color: #fff; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { transform: scale(1.08); } }
+  .sheet { position: fixed; inset: 0; background: rgba(10,10,16,.72); z-index: 10; display: none; align-items: center; justify-content: center; }
+  .sheet.open { display: flex; }
+  .sheetbox { background: #24222d; border-radius: 32px; padding: 30px 34px; width: 520px; text-align: center; }
+  .tbig { font-size: 110px; font-weight: 200; letter-spacing: -3px; }
+  .tgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0; }
+  .tgrid button, .trow button { font: inherit; font-size: 20px; border: 0; border-radius: 18px; padding: 16px 0; background: rgba(255,255,255,.1); color: var(--ink); }
+  .trow { display: flex; gap: 10px; }
+  .trow button { flex: 1; font-weight: 600; }
+  .trow .go { background: var(--amber); color: #1c1b22; }
+</style>
+</head>
+<body>
+<div class="viewport" id="vp">
+  <div class="track" id="track">
+
+    <!-- 1 Übersicht -->
+    <section class="slide">
+      <div class="home">
+        <div class="home-left">
+          <div class="greet" id="greet">Hallo</div>
+          <div class="clock num" id="clock">--:--</div>
+          <div class="today" id="today"></div>
+          <div class="wline" id="wline"></div>
+        </div>
+        <div class="home-right">
+          <div class="panel"><h3>Nächster Bus → Hauptbahnhof</h3><div class="nx" id="toHbf"><div class="empty">Lade …</div></div></div>
+          <div class="panel"><h3>Nächster Bus → Uni</h3><div class="nx" id="toUni"><div class="empty">Lade …</div></div></div>
+          <div class="panel" id="homeMusic" style="display:none"></div>
+          <div class="panel"><h3 id="homeShopTitle">Einkaufsliste</h3><div class="chips" id="homeShop"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 Abfahrten -->
+    <section class="slide">
+      <div class="kicker">Regensburg · Live</div>
+      <div class="title">Abfahrten</div>
+      <div class="board" id="board"></div>
+      <div class="stamp" id="stamp"></div>
+    </section>
+
+    <!-- 3 Wetter -->
+    <section class="slide">
+      <div class="kicker">Regensburg</div>
+      <div class="title">Wetter</div>
+      <div id="wfull"><div class="empty">Lade Wetter …</div></div>
+    </section>
+
+    <!-- 4 Einkauf -->
+    <section class="slide">
+      <div style="display:flex"><div><div class="kicker">Gemeinsam</div><div class="title">Einkaufsliste</div></div><div style="margin-left:auto;text-align:right;align-self:center"><div id="gsw"></div><div class="syncnote" id="syncnote" style="margin-top:6px"></div></div></div>
+      <div class="shop">
+        <div class="shopbar">
+          <input id="shopIn" placeholder="Was fehlt?" autocomplete="off" autocorrect="off" enterkeyhint="done">
+          <button class="btn" id="shopAdd">Hinzufügen</button>
+          <button class="btn" id="shopRez" style="background:var(--glass2);color:var(--ink)">🍳 Rezepte</button>
+        </div>
+        <div class="sugg" id="sugg"></div>
+        <div class="shopscroll" id="shopScroll">
+          <div class="tiles" id="needed"></div>
+          <div class="kicker sect" id="maybeTitle">Nochmal nachschauen – meistens da</div>
+          <div class="tiles" id="maybe"></div>
+          <div class="kicker sect" id="recentTitle">Zuletzt gekauft</div>
+          <div class="tiles" id="recent"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 Musik -->
+    <section class="slide">
+      <div class="kicker">Küche</div>
+      <div class="title">Musik</div>
+      <div class="music" id="music"></div>
+      <div class="apps">
+        <a class="appbtn sp" href="spotify:">● Spotify-App öffnen</a>
+        <a class="appbtn yt" href="youtube://">▶ YouTube-App öffnen</a>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<nav class="dots" id="dots"></nav>
+<button class="fab num" id="fab">⏲ Timer</button>
+
+<div class="sheet" id="sheet">
+  <div class="sheetbox">
+    <div class="tbig num" id="tbig">00:00</div>
+    <div class="tgrid">
+      <button data-add="60">+1 Min</button><button data-add="300">+5 Min</button><button data-add="600">+10 Min</button><button data-add="1800">+30 Min</button>
+    </div>
+    <div class="trow"><button id="tReset">Zurücksetzen</button><button class="go" id="tGo">Start</button><button id="tClose">Schließen</button></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="shared/katalog.js"></script>
+<script src="shared/einkauf.js"></script>
+<script src="shared/kleidung.js"></script>
+<script src="shared/regen.js"></script>
+<script src="shared/rezepte.js"></script>
+<script src="shared/gruppen.js"></script>
+<script src="shared/spotify.js"></script>
+<script>
+/* ===================== EINSTELLUNGEN ===================== */
+var LAT = 49.0134, LON = 12.1016;
+var STOPS = [
+  { id: "HALTESTELLE_1", name: "Haltestelle 1", kurz: "Haltestelle 1", line: "3", color: "#ffb86b" },
+  { id: "HALTESTELLE_2", name: "Haltestelle 2", kurz: "Haltestelle 2", line: "7", color: "#c4a8ff" },
+  { id: "HALTESTELLE_3", name: "Haltestelle 3", kurz: "Haltestelle 3", line: "6", color: "#7fe0d0" }
+];
+var AUTO_ADVANCE_S = 25;      // Slides wechseln automatisch (außer Einkaufsliste)
+var BACK_HOME_S = 180;        // nach so viel Ruhe zurück zur Übersicht
+/* ========================================================= */
+
+var DAYS = ["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+var DS = ["So","Mo","Di","Mi","Do","Fr","Sa"];
+var MONTHS = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+function pad(n) { return (n < 10 ? "0" : "") + n; }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function $(id) { return document.getElementById(id); }
+
+/* ---------- Himmel je nach Tageszeit ---------- */
+function sky() {
+  var h = new Date().getHours(), c;
+  if (h >= 5 && h < 9)       c = ["#2b2f55", "#7a5873", "#e39a7c"];   // Morgen
+  else if (h >= 9 && h < 16) c = ["#22476e", "#3e6f95", "#8fb3c9"];   // Tag
+  else if (h >= 16 && h < 20) c = ["#2a2650", "#6a4470", "#d9826a"];  // Abend
+  else                        c = ["#0f1222", "#1d2140", "#33304f"];  // Nacht
+  var r = document.documentElement.style;
+  r.setProperty("--sky1", c[0]); r.setProperty("--sky2", c[1]); r.setProperty("--sky3", c[2]);
+  $("greet").textContent = h < 5 ? "Gute Nacht" : h < 11 ? "Guten Morgen" : h < 17 ? "Hallo" : h < 22 ? "Guten Abend" : "Gute Nacht";
+}
+
+/* ---------- Uhr ---------- */
+function tick() {
+  var d = new Date();
+  $("clock").textContent = pad(d.getHours()) + ":" + pad(d.getMinutes());
+  $("today").textContent = DAYS[d.getDay()] + ", " + d.getDate() + ". " + MONTHS[d.getMonth()];
+  if (d.getSeconds() === 0 || !tick.done) { sky(); tick.done = true; }
+}
+tick(); setInterval(tick, 1000);
+
+/* ---------- Slider ---------- */
+var NAMES = ["Übersicht", "Busse", "Wetter", "Einkauf", "Musik"];
+var cur = 0, track = $("track"), lastTouch = Date.now();
+NAMES.forEach(function (n, i) {
+  var b = document.createElement("button"); b.textContent = n;
+  b.addEventListener("click", function () { go(i); poke(); });
+  $("dots").appendChild(b);
+});
+function go(i) {
+  cur = Math.max(0, Math.min(NAMES.length - 1, i));
+  track.style.transition = "";
+  track.style.transform = "translateX(" + (-cur * window.innerWidth) + "px)";
+  Array.prototype.forEach.call($("dots").children, function (b, j) { b.className = j === cur ? "on" : ""; });
+}
+function poke() { lastTouch = Date.now(); }
+window.addEventListener("resize", function () { go(cur); });
+(function swipe() {
+  var x0 = 0, y0 = 0, dx = 0, mode = null, vp = $("vp");
+  vp.addEventListener("touchstart", function (e) { if (e.touches.length !== 1) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; mode = null; poke(); }, { passive: true });
+  vp.addEventListener("touchmove", function (e) {
+    var t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0;
+    if (!mode) { if (Math.abs(mx) > 10 || Math.abs(my) > 10) mode = Math.abs(mx) > Math.abs(my) ? "x" : "y"; else return; }
+    if (mode !== "x") return;
+    dx = mx;
+    track.style.transition = "none";
+    track.style.transform = "translateX(" + (-cur * window.innerWidth + dx) + "px)";
+  }, { passive: true });
+  vp.addEventListener("touchend", function () {
+    if (mode === "x") { if (dx < -60) go(cur + 1); else if (dx > 60) go(cur - 1); else go(cur); }
+    mode = null;
+  });
+  // Maus/Trackpad (zum Testen am Computer)
+  document.addEventListener("keydown", function (e) { if (document.activeElement && document.activeElement.tagName === "INPUT") return; if (e.key === "ArrowRight") go(cur + 1); if (e.key === "ArrowLeft") go(cur - 1); });
+})();
+go(0);
+setInterval(function () {
+  if (document.querySelector(".rz-ov.open") || document.querySelector(".sheet.open") || document.querySelector(".kq.open")) { poke(); return; }
+  var idle = (Date.now() - lastTouch) / 1000;
+  if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+  if (idle > BACK_HOME_S && cur !== 0 && cur < 3) { go(0); return; }
+  if (idle > BACK_HOME_S + 60 && cur >= 3) { go(0); return; }
+  if (idle > AUTO_ADVANCE_S && cur < 2 && (Date.now() - (go.at || 0)) / 1000 > AUTO_ADVANCE_S) { go.at = Date.now(); go(cur + 1); }
+  else if (idle > AUTO_ADVANCE_S && cur === 2 && (Date.now() - (go.at || 0)) / 1000 > AUTO_ADVANCE_S) { go.at = Date.now(); go(0); }
+}, 1000);
+
+/* ---------- Wetter ---------- */
+var WMO = {0:["☀️","🌙","Klar"],1:["🌤️","🌙","Überwiegend klar"],2:["⛅","☁️","Teils bewölkt"],3:["☁️","☁️","Bedeckt"],45:["🌫️","🌫️","Nebel"],48:["🌫️","🌫️","Reifnebel"],
+  51:["🌦️","🌧️","Leichter Niesel"],53:["🌦️","🌧️","Niesel"],55:["🌧️","🌧️","Starker Niesel"],56:["🌧️","🌧️","Gefrierender Niesel"],57:["🌧️","🌧️","Gefrierender Niesel"],
+  61:["🌧️","🌧️","Leichter Regen"],63:["🌧️","🌧️","Regen"],65:["🌧️","🌧️","Starker Regen"],66:["🌧️","🌧️","Gefrierender Regen"],67:["🌧️","🌧️","Gefrierender Regen"],
+  71:["🌨️","🌨️","Leichter Schnee"],73:["🌨️","🌨️","Schnee"],75:["❄️","❄️","Starker Schnee"],77:["🌨️","🌨️","Schneegriesel"],80:["🌦️","🌧️","Schauer"],81:["🌧️","🌧️","Schauer"],
+  82:["⛈️","⛈️","Starke Schauer"],85:["🌨️","🌨️","Schneeschauer"],86:["🌨️","🌨️","Schneeschauer"],95:["⛈️","⛈️","Gewitter"],96:["⛈️","⛈️","Gewitter mit Hagel"],99:["⛈️","⛈️","Gewitter mit Hagel"]};
+function W(code, day) { var w = WMO[code] || ["🌡️","🌡️",""]; return { ico: day === 0 ? w[1] : w[0], txt: w[2] }; }
+/* Temperatur mit Gradzeichen-Männchen; Regen/Schnee im Hintergrund */
+function zeigeTemp(t, k) {
+  $("wline").innerHTML = '<div class="tbig"><span class="num">' + t + '</span><span class="deg">' + Kleidung.svg(k.outfit, k.schirm) + '</span></div>';
+  Regen.set(k.wetterJetzt);
+}
+function loadWeather() {
+  var url = "https://api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LON +
+    "&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m" +
+    "&hourly=temperature_2m,weather_code,precipitation_probability,is_day,apparent_temperature,precipitation,wind_speed_10m" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max" +
+    "&timezone=Europe%2FBerlin&forecast_days=7";
+  fetch(url).then(function (r) { return r.json(); }).then(function (w) {
+    var c = w.current, d = w.daily, h = w.hourly, now = W(c.weather_code, c.is_day);
+    var sr = d.sunrise[0].slice(11, 16), ss = d.sunset[0].slice(11, 16);
+    var k = { outfit: "winter", schirm: false, wetterJetzt: null };
+    try { k = Kleidung.ausOpenMeteo(w, 12); } catch (e) {}
+    zeigeTemp(Math.round(c.temperature_2m), k);
+    $("wline").insertAdjacentHTML("beforeend", '<div class="d">' + now.ico + ' ' + now.txt + '<br>' + Math.round(d.temperature_2m_min[0]) + '° bis ' + Math.round(d.temperature_2m_max[0]) + '° · Regen ' + (d.precipitation_probability_max[0] || 0) + ' %</div>');
+    // stündlich ab jetzt
+    var start = 0, nowIso = new Date();
+    for (var i = 0; i < h.time.length; i++) { if (new Date(h.time[i]) >= new Date(nowIso.getTime() - 3600000)) { start = i; break; } }
+    var hours = "";
+    for (var k = start; k < start + 10 && k < h.time.length; k++) {
+      var p = h.precipitation_probability[k];
+      hours += '<div class="hour"><div>' + (k === start ? "Jetzt" : h.time[k].slice(11, 13) + " Uhr") + '</div><span>' + W(h.weather_code[k], h.is_day[k]).ico +
+        '</span><b class="num">' + Math.round(h.temperature_2m[k]) + '°</b><i>' + (p >= 20 ? p + " %" : "") + '</i></div>';
+    }
+    var days = "";
+    for (var j = 0; j < d.time.length; j++) {
+      var dt = new Date(d.time[j] + "T12:00:00");
+      days += '<div class="day"><div class="n">' + (j === 0 ? "Heute" : j === 1 ? "Morgen" : DS[dt.getDay()]) + '</div><div class="i">' + W(d.weather_code[j], 1).ico +
+        '</div><div class="r num">' + Math.round(d.temperature_2m_max[j]) + '° <span>' + Math.round(d.temperature_2m_min[j]) + '°</span></div><div class="p">💧 ' + (d.precipitation_probability_max[j] || 0) + ' %</div></div>';
+    }
+    $("wfull").innerHTML = '<div class="wtop"><div class="ico">' + now.ico + '</div><div class="t num">' + Math.round(c.temperature_2m) + '°</div><div class="d">' + now.txt +
+      '<br>Gefühlt ' + Math.round(c.apparent_temperature) + '° · Wind ' + Math.round(c.wind_speed_10m) + ' km/h<br>☀︎ ' + sr + ' · ☾ ' + ss + '</div></div>' +
+      '<div class="hours">' + hours + '</div><div class="days">' + days + '</div>';
+  }).catch(function () { $("wfull").innerHTML = '<div class="empty">Wetter gerade nicht erreichbar.</div>'; });
+}
+loadWeather(); setInterval(loadWeather, 15 * 60 * 1000);
+
+/* ---------- Busse (Bahnland Bayern / RVV, per JSONP) ---------- */
+var jn = 0;
+function jsonp(url) {
+  return new Promise(function (res, rej) {
+    var name = "__efa" + (++jn), s = document.createElement("script"), t;
+    function done() { clearTimeout(t); window[name] = function () {}; if (s.parentNode) s.parentNode.removeChild(s); }
+    window[name] = function (d) { done(); res(d); };
+    s.onerror = function () { done(); rej(new Error("load")); };
+    t = setTimeout(function () { done(); rej(new Error("timeout")); }, 15000);
+    s.src = url + "&jsonp=" + name; document.head.appendChild(s);
+  });
+}
+function loadStop(st) {
+  return jsonp("https://bahnland-bayern.de/efa/XML_DM_REQUEST?outputFormat=rapidJSON&type_dm=stop&mode=direct&useRealtime=1&limit=40&name_dm=" + encodeURIComponent(st.id))
+    .then(function (d) {
+      var out = [];
+      (d.stopEvents || []).forEach(function (e) {
+        var t = e.transportation || {};
+        if (String(t.number) !== st.line) return;
+        var plan = new Date(e.departureTimePlanned), est = e.departureTimeEstimated ? new Date(e.departureTimeEstimated) : null;
+        out.push({ dest: ((t.destination && t.destination.name) || "").replace(/\s*-\s*weiter als Linie.*$/i, "").replace(/\s+via\s+.*$/i, ""), plan: plan, real: est || plan, rt: !!est });
+      });
+      out.sort(function (a, b) { return a.real - b.real; });
+      return out.filter(function (x) { return x.real - Date.now() > -60000; }).slice(0, 4);
+    });
+}
+var busData = null;
+function renderBus() {
+  if (!busData) { renderZiel("toHbf", zielData.hbf); renderZiel("toUni", zielData.uni); return; }
+  var now = Date.now(), board = "", mini = "";
+  STOPS.forEach(function (st, i) {
+    var deps = busData[i];
+    board += '<div class="bcol"><div class="bhead"><span class="badge" style="background:' + st.color + '">' + st.line + '</span><div class="stop">' + esc(st.name) + '<small>Linie ' + st.line + '</small></div></div>';
+    if (deps === null) board += '<div class="empty">Keine Verbindung.</div>';
+    else if (!deps.length) board += '<div class="empty">Gerade keine Abfahrten.</div>';
+    else deps.forEach(function (x) {
+      var m = Math.round((x.real - now) / 60000), late = Math.round((x.real - x.plan) / 60000);
+      var mins = m <= 0 ? "jetzt" : m < 60 ? m + "<small>Min</small>" : pad(x.real.getHours()) + ":" + pad(x.real.getMinutes());
+      var info = !x.rt ? "Plan" : late > 0 ? '<span class="late">+' + late + ' Min</span>' : '<span class="ontime">pünktlich</span>';
+      board += '<div class="row' + (m <= 3 ? " now" : "") + '"><div class="big"><span class="mins num">' + mins + '</span><span class="clk num">' +
+        pad(x.plan.getHours()) + ":" + pad(x.plan.getMinutes()) + ' · ' + info + '</span></div><div class="dest">→ ' + esc(x.dest) + '</div></div>';
+    });
+    board += '</div>';
+  });
+  $("board").innerHTML = board;
+  renderZiel("toHbf", zielData.hbf); renderZiel("toUni", zielData.uni);
+}
+
+/* ---------- Übersicht: nächste Busse zu einem Ziel (nur direkte Fahrten unserer Linien) ---------- */
+var ZIELE = { hbf: "de:09362:11090", uni: "de:09362:14080" };
+var zielData = { hbf: null, uni: null };
+function loadZiel(key) {
+  return Promise.all(STOPS.map(function (st) {
+    return jsonp("https://bahnland-bayern.de/efa/XML_TRIP_REQUEST2?outputFormat=rapidJSON&type_origin=stop&type_destination=stop&maxChanges=0&calcNumberOfTrips=4&useRealtime=1" +
+      "&name_origin=" + encodeURIComponent(st.id) + "&name_destination=" + encodeURIComponent(ZIELE[key]))
+      .then(function (d) {
+        var out = [];
+        (d.journeys || []).forEach(function (j) {
+          (j.legs || []).forEach(function (l) {
+            var t = l.transportation || {};
+            if (String(t.number) !== st.line || !l.origin) return;
+            var plan = new Date(l.origin.departureTimePlanned), est = l.origin.departureTimeEstimated ? new Date(l.origin.departureTimeEstimated) : null;
+            out.push({ st: st, plan: plan, real: est || plan });
+          });
+        });
+        return out;
+      }).catch(function () { return []; });
+  })).then(function (lists) {
+    var all = [], seen = {};
+    lists.forEach(function (l) { l.forEach(function (x) { var k = x.st.line + x.plan.getTime(); if (!seen[k]) { seen[k] = 1; all.push(x); } }); });
+    all.sort(function (a, b) { return a.real - b.real; });
+    zielData[key] = all;
+    renderBus();
+  });
+}
+function renderZiel(el, list) {
+  if (!list) return;
+  var now = Date.now();
+  var next = list.filter(function (x) { return x.real - now > -30000; }).slice(0, 3);
+  $(el).innerHTML = next.length ? next.map(function (x, i) {
+    var m = Math.round((x.real - now) / 60000), late = Math.round((x.real - x.plan) / 60000);
+    return '<div class="c' + (i === 0 ? " first" : "") + '"><div class="top"><span class="m num">' + (m <= 0 ? "jetzt" : m < 60 ? m + "<small>Min</small>" : pad(x.real.getHours()) + ":" + pad(x.real.getMinutes())) +
+      '</span><span class="badge" style="background:' + x.st.color + '">' + x.st.line + '</span></div><div class="at">' + esc(x.st.kurz) +
+      (late > 0 ? ' · <span class="late">+' + late + '</span>' : '') + '</div></div>';
+  }).join("") : '<div class="empty">Gerade keine direkte Verbindung.</div>';
+}
+function loadZiele() { loadZiel("hbf"); loadZiel("uni"); }
+loadZiele(); setInterval(loadZiele, 60000);
+function loadBus() {
+  Promise.all(STOPS.map(function (s) { return loadStop(s).catch(function () { return null; }); })).then(function (r) {
+    busData = r; renderBus();
+    var d = new Date(); $("stamp").textContent = "Aktualisiert " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + " Uhr · Echtzeitdaten vom RVV, wo verfügbar";
+  });
+}
+loadBus(); setInterval(loadBus, 45000); setInterval(renderBus, 15000);
+
+/* ---------- Einkaufsliste ---------- */
+var shopItems = [];
+function tileHtml(it, cls) {
+  var k = katalogInfo(it.name);
+  return '<div class="tile ' + cls + '" data-id="' + esc(it.id) + '"><div class="e">' + k.emoji + '</div><div class="n">' + esc(it.name) + '</div>' +
+    (it.spec ? '<div class="s">' + esc(it.spec) + '</div>' : '') + '</div>';
+}
+function renderShop(items, st) {
+  shopItems = items || [];
+  var maybe = shopItems.filter(function (i) { return i.status === "needed" && i.vielleicht; });
+  var need = shopItems.filter(function (i) { return i.status === "needed" && !i.vielleicht; }), rec = shopItems.filter(function (i) { return i.status === "recent"; });
+  var order = function (a, b) {
+    var ka = KAT_REIHENFOLGE.indexOf(katalogInfo(a.name).kat), kb = KAT_REIHENFOLGE.indexOf(katalogInfo(b.name).kat);
+    return ka - kb || a.name.localeCompare(b.name, "de");
+  };
+  need.sort(order); maybe.sort(order);
+  $("maybe").innerHTML = maybe.map(Rezepte.maybeTile).join("");
+  $("maybeTitle").style.display = maybe.length ? "" : "none";
+  rec.sort(function (a, b) { return a.updated_at < b.updated_at ? 1 : -1; });
+  $("needed").innerHTML = need.length ? need.map(function (i) { return tileHtml(i, ""); }).join("") : '<div class="empty">Alles da 🎉 Tippe oben, was fehlt.</div>';
+  $("recent").innerHTML = rec.slice(0, 18).map(function (i) { return tileHtml(i, "recent"); }).join("");
+  $("recentTitle").style.display = rec.length ? "" : "none";
+  $("homeShop").innerHTML = need.length ? need.slice(0, 12).map(function (i) { return '<span class="chip">' + katalogInfo(i.name).emoji + " " + esc(i.name) + '</span>'; }).join("") +
+    (need.length > 12 ? '<span class="chip">+' + (need.length - 12) + '</span>' : "") +
+    (maybe.length ? '<span class="chip maybe">? ' + maybe.length + ' nachschauen</span>' : "") : (maybe.length ? '<span class="chip maybe">? ' + maybe.length + ' nachschauen</span>' : '<div class="empty">Nichts auf der Liste.</div>');
+  renderSugg();
+  $("homeShopTitle").textContent = "Einkauf · " + (GRUPPEN.filter(function (g) { return g.id === Einkauf.gruppe(); })[0] || {}).name;
+  $("syncnote").textContent = st && st.online ? (st.error ? "⚠︎ Offline – versuche erneut" : "● Synchronisiert") : "Nur auf diesem iPad gespeichert";
+}
+Einkauf.subscribe(renderShop);
+function tileTap(e) {
+  var t = e.target; while (t && t !== this && !(t.classList && t.classList.contains("tile"))) t = t.parentNode;
+  if (!t || t === this) return;
+  poke(); if (Rezepte.maybeClick(e) || t.classList.contains("maybe")) return;
+  var id = t.getAttribute("data-id");
+  if (t.classList.contains("recent")) Einkauf.need(id);
+  else { t.classList.add("gone"); setTimeout(function () { Einkauf.bought(id); }, 180); }
+}
+$("needed").addEventListener("click", tileTap);
+$("recent").addEventListener("click", tileTap);
+$("maybe").addEventListener("click", tileTap);
+$("shopRez").addEventListener("click", function () { poke(); Rezepte.open(); });
+GruppenUI.mount($("gsw"), poke);
+/* Nachfragen aus dem Supermarkt: großes Fenster + Ton */
+GruppenUI.kueche({ onNew: function () { poke(); beep(); }, onTouch: poke });
+/* iOS gibt Ton erst nach dem ersten Antippen frei */
+document.addEventListener("touchstart", function unlock() {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.resume) actx.resume(); } catch (e) {}
+  document.removeEventListener("touchstart", unlock);
+}, { passive: true });
+function addFromInput() {
+  var v = $("shopIn").value.trim(); if (!v) return;
+  var k = katalogInfo(v); Einkauf.add(k.name || (v.charAt(0).toUpperCase() + v.slice(1)));
+  $("shopIn").value = ""; renderSugg();
+}
+$("shopAdd").addEventListener("click", function () { addFromInput(); $("shopIn").blur(); });
+$("shopIn").addEventListener("keydown", function (e) { if (e.key === "Enter") { addFromInput(); } });
+$("shopIn").addEventListener("input", function () { renderSugg(); poke(); });
+$("shopIn").addEventListener("blur", function () { setTimeout(renderSugg, 200); });
+function renderSugg() {
+  var v = $("shopIn").value, have = {};
+  shopItems.forEach(function (i) { if (i.status === "needed") have[i.name.toLowerCase()] = 1; });
+  var list = v ? katalogSuche(v) : SCHNELL;
+  list = list.filter(function (n) { return !have[n.toLowerCase()]; }).slice(0, 8);
+  $("sugg").innerHTML = list.map(function (n) { return '<button data-n="' + esc(n) + '">' + katalogInfo(n).emoji + " " + esc(n) + '</button>'; }).join("");
+}
+$("sugg").addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest("button") : null; if (!b) return;
+  Einkauf.add(b.getAttribute("data-n")); $("shopIn").value = ""; poke(); setTimeout(renderSugg, 50);
+});
+renderSugg();
+
+/* ---------- Timer ---------- */
+var tLeft = 0, tEnd = 0, tRun = false, actx = null, rang = false;
+function fmt(s) { s = Math.max(0, Math.ceil(s)); return pad(Math.floor(s / 60)) + ":" + pad(s % 60); }
+function beep() {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    for (var i = 0; i < 8; i++) { var o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + i * .45;
+      o.frequency.value = i % 2 ? 660 : 880; o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.5, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + .35); o.start(t0); o.stop(t0 + .4); }
+  } catch (e) {}
+}
+function tDraw() {
+  var left = tRun ? (tEnd - Date.now()) / 1000 : tLeft;
+  if (tRun && left <= 0) { tRun = false; tLeft = 0; left = 0; if (!rang) { rang = true; beep(); } $("fab").className = "fab num done"; $("fab").textContent = "⏰ Fertig!"; $("tGo").textContent = "Start"; }
+  $("tbig").textContent = fmt(left);
+  if (tRun) { $("fab").className = "fab num run"; $("fab").textContent = "⏲ " + fmt(left); }
+  else if (!rang) { $("fab").className = "fab num"; $("fab").textContent = tLeft > 0 ? "⏸ " + fmt(tLeft) : "⏲ Timer"; }
+}
+setInterval(tDraw, 250);
+$("fab").addEventListener("click", function () { if (rang) { rang = false; tDraw(); return; } $("sheet").className = "sheet open"; poke(); });
+$("tClose").addEventListener("click", function () { $("sheet").className = "sheet"; });
+$("sheet").addEventListener("click", function (e) { if (e.target === this) this.className = "sheet"; });
+Array.prototype.forEach.call(document.querySelectorAll("[data-add]"), function (b) {
+  b.addEventListener("click", function () { var a = +b.getAttribute("data-add"); rang = false; if (tRun) tEnd += a * 1000; else tLeft += a; tDraw(); });
+});
+$("tGo").addEventListener("click", function () {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.resume) actx.resume(); } catch (e) {}
+  rang = false;
+  if (tRun) { tLeft = (tEnd - Date.now()) / 1000; tRun = false; this.textContent = "Start"; }
+  else if (tLeft > 0) { tEnd = Date.now() + tLeft * 1000; tRun = true; this.textContent = "Pause"; $("sheet").className = "sheet"; }
+  tDraw();
+});
+$("tReset").addEventListener("click", function () { tRun = false; tLeft = 0; rang = false; $("tGo").textContent = "Start"; tDraw(); });
+
+/* ---------- Musik (Spotify) ---------- */
+var sp = null, spAt = 0, spNote = "", spDevs = null;
+function mmss(ms) { var s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ":" + pad(s % 60); }
+function spItem() { return sp && sp.item ? sp.item : null; }
+function spCover(it) { var im = it && ((it.album && it.album.images) || it.images || (it.show && it.show.images)); return im && im.length ? im[0].url : ""; }
+function renderMusik() {
+  var el = $("music"), hm = $("homeMusic");
+  if (!Spotify.konfiguriert()) {
+    el.innerHTML = '<div class="cover">🎧</div><div class="minfo"><div class="t">Spotify steuern</div><div class="a">Sobald die Spotify-Verbindung eingerichtet ist, siehst und steuerst du hier, was läuft. Bis dahin öffnen die Knöpfe unten die Apps.</div></div>';
+    hm.style.display = "none"; return;
+  }
+  if (!Spotify.angemeldet()) {
+    el.innerHTML = '<div class="cover">🎧</div><div class="minfo"><div class="t">Mit Spotify verbinden</div><div class="a">Einmal anmelden, danach bleibt das iPad verbunden.</div>' +
+      '<div class="ctrl"><button class="pp" style="width:auto;padding:0 28px;border-radius:999px;font-size:20px;font-weight:700" id="spLogin">Verbinden</button></div></div>';
+    $("spLogin").onclick = function () { Spotify.login(); };
+    hm.style.display = "none"; return;
+  }
+  var it = spItem(), playing = sp && sp.is_playing;
+  var prog = sp ? sp.progress_ms + (playing ? Date.now() - spAt : 0) : 0, dur = it ? it.duration_ms : 0;
+  var artist = it ? (it.artists ? it.artists.map(function (a) { return a.name; }).join(", ") : (it.show ? it.show.name : "")) : "";
+  var dev = sp && sp.device ? sp.device : null;
+  el.innerHTML = '<div class="cover" style="' + (spCover(it) ? 'background-image:url(' + spCover(it) + ');font-size:0' : '') + '">🎧</div><div class="minfo">' +
+    '<div class="t">' + (it ? esc(it.name) : "Gerade läuft nichts") + '</div><div class="a">' + (it ? esc(artist) : "Wähle unten ein Gerät, um weiterzuhören.") + '</div>' +
+    (it ? '<div class="mbar"><i style="width:' + (dur ? Math.min(100, prog / dur * 100) : 0) + '%"></i></div><div class="mtime num"><span>' + mmss(prog) + '</span><span>' + mmss(dur) + '</span></div>' : '') +
+    '<div class="ctrl"><button data-sp="prev">⏮</button><button class="pp" data-sp="pp">' + (playing ? "❚❚" : "▶") + '</button><button data-sp="next">⏭</button>' +
+    '<button class="vol" data-sp="vdown">－</button><button class="vol" data-sp="vup">＋</button></div>' +
+    '<div class="mdev">' + (dev ? '🔈 ' + esc(dev.name) + (dev.volume_percent != null ? ' · ' + dev.volume_percent + ' %' : '') : 'Kein aktives Gerät') +
+    ' <button data-sp="devs">Gerät wechseln</button>' +
+    (spDevs ? spDevs.map(function (d) { return '<button data-dev="' + esc(d.id) + '" class="' + (d.is_active ? "on" : "") + '">' + esc(d.name) + '</button>'; }).join("") : '') + '</div>' +
+    '<div class="mnote">' + esc(spNote) + '</div></div>';
+  if (it) {
+    hm.innerHTML = '<div class="hm"><div class="c" style="background-image:url(' + spCover(it) + ')"></div><div class="x">' + esc(it.name) + '<small>' + esc(artist) + '</small></div>' +
+      '<button data-sp="pp">' + (playing ? "❚❚" : "▶") + '</button></div>';
+    hm.style.display = "";
+  } else hm.style.display = "none";
+}
+function spFehler(e) {
+  spNote = e.status === 403 ? "Steuern geht nur mit Spotify Premium." : e.message === "NO_ACTIVE_DEVICE" || e.status === 404 ? "Kein Gerät aktiv – tippe auf „Gerät wechseln“." : e.message === "login" ? "" : "Spotify antwortet gerade nicht.";
+  renderMusik();
+}
+function pollMusik() {
+  if (!Spotify.konfiguriert() || !Spotify.angemeldet() || document.hidden) return renderMusik();
+  Spotify.state().then(function (s) { sp = s; spAt = Date.now(); renderMusik(); }).catch(spFehler);
+}
+function spCmd(c) {
+  poke(); spNote = "";
+  var vol = sp && sp.device && sp.device.volume_percent != null ? sp.device.volume_percent : 50, p;
+  if (c === "pp") { p = sp && sp.is_playing ? Spotify.pause() : Spotify.play(); if (sp) { sp.progress_ms += sp.is_playing ? Date.now() - spAt : 0; spAt = Date.now(); sp.is_playing = !sp.is_playing; } }
+  else if (c === "next") p = Spotify.next();
+  else if (c === "prev") p = Spotify.prev();
+  else if (c === "vup") p = Spotify.volume(vol + 10);
+  else if (c === "vdown") p = Spotify.volume(vol - 10);
+  else if (c === "devs") { Spotify.devices().then(function (d) { spDevs = d; if (!d.length) spNote = "Kein Gerät gefunden – Spotify-App auf einem Gerät kurz öffnen."; renderMusik(); }).catch(spFehler); return; }
+  renderMusik();
+  if (p) p.then(function () { setTimeout(pollMusik, 700); }).catch(spFehler);
+}
+document.addEventListener("click", function (e) {
+  var t = e.target.closest ? e.target.closest("[data-sp],[data-dev]") : null; if (!t) return;
+  if (t.getAttribute("data-dev")) { spDevs = null; Spotify.transfer(t.getAttribute("data-dev")).then(function () { setTimeout(pollMusik, 900); }).catch(spFehler); return; }
+  spCmd(t.getAttribute("data-sp"));
+});
+Spotify.ready().then(pollMusik);
+setInterval(function () { if (cur === 0 || cur === 4) pollMusik(); }, 5000);
+setInterval(function () { if (sp && sp.is_playing && cur === 4) renderMusik(); }, 1000);
+
+/* Nachts einmal neu laden, damit das alte iPad frisch bleibt */
+setInterval(function () { var d = new Date(); if (d.getHours() === 3 && d.getMinutes() === 30) location.reload(); }, 60000);
+</script>
+</body>
+</html>
