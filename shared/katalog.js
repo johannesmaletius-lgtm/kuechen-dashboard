@@ -159,6 +159,25 @@ function katalogInfoNeu(name) {
   return { emoji: "🛒", kat: "sonst", name: null };
 }
 
+/* Tippfehler-Abstand (Damerau-Levenshtein), bricht ab, sobald er größer als max wird */
+function katalogAbstand(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  var d = [], i, j;
+  for (i = 0; i <= a.length; i++) { d[i] = [i]; }
+  for (j = 1; j <= b.length; j++) d[0][j] = j;
+  for (i = 1; i <= a.length; i++) {
+    var rowMin = 99;
+    for (j = 1; j <= b.length; j++) {
+      var c = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+      if (i > 1 && j > 1 && a.charAt(i - 1) === b.charAt(j - 2) && a.charAt(i - 2) === b.charAt(j - 1)) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      if (d[i][j] < rowMin) rowMin = d[i][j];
+    }
+    if (rowMin > max) return max + 1;
+  }
+  return d[a.length][b.length];
+}
+
 /* Treffer für die Eingabe, bester zuerst. extra = weitere Namen (z. B. schon mal gekaufte eigene Artikel). */
 function katalogSuche(text, extra) {
   var n = KatalogIntern.norm(text);
@@ -177,6 +196,12 @@ function katalogSuche(text, extra) {
     if (x.indexOf(n) === 0) return 80 - Math.min(x.length - n.length, 20);
     if ((" " + x).indexOf(" " + n) !== -1) return 60;
     if (n.length >= 3 && x.indexOf(n) !== -1) return 40;
+    // Tippfehler: "Jogurt", "Spagetti", "Tomatn" – ganzes Wort oder Wortanfang
+    if (n.length >= 4) {
+      var max = n.length >= 8 ? 2 : 1;
+      if (katalogAbstand(n, x, max) <= max) return 35;
+      if (x.length > n.length && katalogAbstand(n, x.slice(0, n.length), max) <= max) return 25;
+    }
     return 0;
   }
   Object.keys(KatalogIntern.syn).forEach(function (s) { if (s.indexOf(n) === 0) push(KatalogIntern.syn[s], s === n ? 95 : 70); });
@@ -184,4 +209,16 @@ function katalogSuche(text, extra) {
   KATALOG.forEach(function (k) { var s = score(k[0]); if (s) push(k[0], s); });
   res.sort(function (a, b) { return b.s - a.s || a.n.length - b.n.length; });
   return res.slice(0, 12).map(function (r) { return r.n; });
+}
+
+/* Eindeutiger Tippfehler bei einem ganzen Wort -> richtiger Katalogname, sonst null ("Jogurt" -> "Joghurt") */
+function katalogKorrigiere(text) {
+  var n = KatalogIntern.norm(text);
+  if (n.length < 4 || KatalogIntern.index(text) >= 0) return null;
+  var max = n.length >= 8 ? 2 : 1, best = null, bestD = 99, zweiter = 99;
+  for (var i = 0; i < KATALOG.length; i++) {
+    var d = katalogAbstand(n, KatalogIntern.namen[i], max);
+    if (d < bestD) { zweiter = bestD; bestD = d; best = KATALOG[i][0]; } else if (d < zweiter) zweiter = d;
+  }
+  return bestD <= max && zweiter > bestD ? best : null;
 }

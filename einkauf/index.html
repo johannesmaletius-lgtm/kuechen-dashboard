@@ -208,6 +208,7 @@
 <script src="../config.js"></script>
 <script src="../shared/katalog.js"></script>
 <script src="../shared/einkauf.js"></script>
+<script src="../shared/lernen.js"></script>
 <script src="../shared/rezepte.js"></script>
 <script src="../shared/gruppen.js"></script>
 <script>
@@ -219,9 +220,31 @@ function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 function gName(id) { return (GRUPPEN.filter(function (g) { return g.id === id; })[0] || {}).name || ""; }
 function closestAttr(t, attr, stop) { while (t && t !== stop && !(t.getAttribute && t.getAttribute(attr) !== null)) t = t.parentNode; return t && t !== stop ? t : null; }
 
-/* ---------- Gang-Reihenfolge (pro Gerät anpassbar, wie im eigenen Supermarkt) ---------- */
+/* ---------- Kauf-Protokoll: daraus lernt die App (siehe shared/lernen.js) ---------- */
+var verlaufLog = [], lernCache = {};
+function ladeVerlauf(frisch) {
+  Einkauf.verlauf(frisch).then(function (log) {
+    if (log && log.length !== verlaufLog.length) { verlaufLog = log; lernCache = {}; $("katTabs").innerHTML = ""; Einkauf.refresh(); }
+  });
+}
+function gelernt() {
+  var k = "g" + verlaufLog.length + Einkauf.ich();
+  if (!(k in lernCache)) lernCache[k] = Lernen.gaenge(verlaufLog, Einkauf.ich(), KAT_REIHENFOLGE);
+  return lernCache[k];
+}
+function aufListeNamen() { return items.filter(function (i) { return i.status === "needed"; }).map(function (i) { return i.name; }); }
+function vorschlag(art) {
+  var namen = aufListeNamen(), k = art + verlaufLog.length + "|" + namen.join(",");
+  if (!(k in lernCache)) lernCache[k] = art === "dazu" ? Lernen.dazu(verlaufLog, namen, 5) : Lernen.faellig(verlaufLog, namen, Date.now(), 6);
+  return lernCache[k];
+}
+
+/* ---------- Gang-Reihenfolge: automatisch gelernt oder selbst festgelegt ---------- */
+function gaengeModus() { return lsGet("einkauf.gaenge.modus", "") === "manuell" ? "manuell" : "auto"; }
 function gaenge() {
-  var s = []; try { s = JSON.parse(lsGet("einkauf.gaenge", "[]")) || []; } catch (e) {}
+  var s = [];
+  if (gaengeModus() === "manuell") { try { s = JSON.parse(lsGet("einkauf.gaenge", "[]")) || []; } catch (e) {} }
+  else { var g = gelernt(); if (g) s = g.reihenfolge.slice(); }
   s = s.filter(function (k) { return KATEGORIEN[k]; });
   KAT_REIHENFOLGE.forEach(function (k) { if (s.indexOf(k) === -1) s.push(k); });
   return s;
@@ -274,6 +297,7 @@ function render(list, st) {
   renderSugg();
   if ($("katOv").className.indexOf("open") !== -1) renderKat();
   document.title = need.length ? "Einkauf (" + need.length + ")" : "Einkauf";
+  if (navigator.setAppBadge) { if (need.length) navigator.setAppBadge(need.length).catch(function () {}); else if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {}); }
 }
 
 function drawSwitch(st) {
@@ -399,7 +423,7 @@ function parse(v) {
   if (m) { spec = m[1]; v = m[2]; }
   else if ((m = new RegExp("^(.+?)\\s+" + MENGE + "$", "i").exec(v))) { v = m[1]; spec = m[2]; }
   m = /^(.+?)\s*\((.+)\)$/.exec(v); if (m) { v = m[1]; spec = spec ? spec + " " + m[2] : m[2]; }
-  var k = katalogInfo(v), name = k.name || (v.charAt(0).toUpperCase() + v.slice(1));
+  var k = katalogInfo(v), name = k.name || katalogKorrigiere(v) || (v.charAt(0).toUpperCase() + v.slice(1));
   return { name: name, spec: spec };
 }
 function schonDrauf(name) {
@@ -444,8 +468,11 @@ function renderSugg() {
     var vorne = !list.length || p.name.length >= 5;
     html = vorne ? eigen + treffer : treffer + eigen;
   } else {
-    var h = haeufig().filter(function (n) { return !have[n.toLowerCase()]; }).slice(0, 12);
-    html = (h.length ? '<span class="lbl">Oft</span>' : "") + h.map(function (n) { return '<button data-n="' + esc(n) + '" data-s="">' + katalogInfo(n).emoji + " " + esc(n) + '</button>'; }).join("");
+    var schon = {}, gruppen = [["Fällig?", vorschlag("faellig")], ["Dazu", vorschlag("dazu")], ["Oft", haeufig()]];
+    gruppen.forEach(function (g) {
+      var l = g[1].filter(function (n) { var k = n.toLowerCase(); if (have[k] || schon[k]) return false; schon[k] = 1; return true; }).slice(0, g[0] === "Oft" ? 12 : 5);
+      if (l.length) html += '<span class="lbl">' + g[0] + '</span>' + l.map(function (n) { return '<button data-n="' + esc(n) + '" data-s="">' + katalogInfo(n).emoji + " " + esc(n) + '</button>'; }).join("");
+    });
   }
   setHtml("sugg", html);
 }
@@ -484,6 +511,9 @@ function renderKat() {
     var proKat = {};
     KATALOG.forEach(function (k) { (proKat[k[2]] = proKat[k[2]] || []).push(k[0]); });
     eigene.forEach(function (n) { var kat = katalogInfo(n).kat; (proKat[kat] = proKat[kat] || []).push(n); });
+    var faellig = vorschlag("faellig"), dazu = vorschlag("dazu");
+    if (faellig.length) html += '<div class="gang"><span class="t">🔔 Bald fällig?</span><span class="c">kauft ihr sonst um diese Zeit</span></div><div class="tiles">' + faellig.map(function (n) { return katTile(n); }).join("") + '</div>';
+    if (dazu.length) html += '<div class="gang"><span class="t">🤝 Passt dazu</span><span class="c">landet oft zusammen im Korb</span></div><div class="tiles">' + dazu.map(function (n) { return katTile(n); }).join("") + '</div>';
     var oft = haeufig().slice(0, 12);
     html += '<div class="gang" id="kg-oft"><span class="t">⭐ Oft gekauft</span></div><div class="tiles">' + oft.map(function (n) { return katTile(n); }).join("") + '</div>';
     ord.forEach(function (kat) {
@@ -592,14 +622,20 @@ function drawMenu() {
   if (online) h += '<div class="menu-row"><span class="grow">🔗 Andere einladen</span><button class="mini" data-m="link">Link teilen</button></div>';
   h += '<div class="menu-row"><span class="grow">🔌 ' + (online ? "Andere Liste verbinden" : "Mit Einladungslink verbinden") + '</span><button class="mini" data-m="verb">Link einfügen</button></div>';
   if (navigator.wakeLock) h += '<div class="menu-row"><span class="grow">☀️ Bildschirm beim Einkaufen anlassen</span><button class="switch' + (wachBleiben ? " on" : "") + '" data-m="wach" aria-label="Bildschirm anlassen"></button></div>';
-  h += '<label>Reihenfolge der Gänge in eurem Laden</label>';
+  var gl = gelernt(), modus = gaengeModus();
+  h += '<label>Reihenfolge der Gänge in eurem Laden</label><div class="sub" style="margin:-2px 0 6px">' +
+    (modus === "manuell" ? "Von dir festgelegt." : gl ? "Automatisch gelernt aus " + gl.einkaeufe + " Einkäufen – so wie ihr abhakt." : "Lernt automatisch mit, sobald ihr ein paar Mal eingekauft und abgehakt habt.") + '</div>';
   h += ord.map(function (k, i) {
     return '<div class="ord"><span class="grow">' + KAT_EMOJI[k] + " " + esc(KATEGORIEN[k]) + '</span><button data-up="' + i + '"' + (i ? "" : " disabled") + '>▲</button><button data-down="' + i + '"' + (i < ord.length - 1 ? "" : " disabled") + '>▼</button></div>';
   }).join("");
-  h += '<div class="btns"><button data-m="reset">Standard</button><button class="pri" data-m="zu">Fertig</button></div>';
+  h += '<div class="btns">' + (modus === "manuell" ? '<button data-m="reset">Automatisch lernen</button>' : "") + '<button class="pri" data-m="zu">Fertig</button></div>';
   $("menuBox").innerHTML = h;
 }
 $("menuBtn").addEventListener("click", function () { drawMenu(); $("menu").className = "sheet open"; });
+function speichereGaenge(ord) {
+  lsSet("einkauf.gaenge.modus", "manuell"); lsSet("einkauf.gaenge", JSON.stringify(ord));
+  drawMenu(); $("katTabs").innerHTML = ""; Einkauf.refresh();
+}
 function verbinden() {
   var v = prompt("Einladungslink oder Listen-Code einfügen:");
   if (!v) return;
@@ -612,12 +648,12 @@ $("menu").addEventListener("click", function (e) {
   if (e.target === this) { $("menu").className = "sheet"; return; }
   var b, ord = gaenge();
   if ((b = closestAttr(e.target, "data-ich", this))) { Einkauf.ich(b.getAttribute("data-ich")); drawMenu(); Einkauf.refresh(); return; }
-  if ((b = closestAttr(e.target, "data-up", this)) && !b.disabled) { var i = +b.getAttribute("data-up"); ord.splice(i - 1, 0, ord.splice(i, 1)[0]); lsSet("einkauf.gaenge", JSON.stringify(ord)); drawMenu(); $("katTabs").innerHTML = ""; Einkauf.refresh(); return; }
-  if ((b = closestAttr(e.target, "data-down", this)) && !b.disabled) { var j = +b.getAttribute("data-down"); ord.splice(j + 1, 0, ord.splice(j, 1)[0]); lsSet("einkauf.gaenge", JSON.stringify(ord)); drawMenu(); $("katTabs").innerHTML = ""; Einkauf.refresh(); return; }
+  if ((b = closestAttr(e.target, "data-up", this)) && !b.disabled) { var i = +b.getAttribute("data-up"); ord.splice(i - 1, 0, ord.splice(i, 1)[0]); speichereGaenge(ord); return; }
+  if ((b = closestAttr(e.target, "data-down", this)) && !b.disabled) { var j = +b.getAttribute("data-down"); ord.splice(j + 1, 0, ord.splice(j, 1)[0]); speichereGaenge(ord); return; }
   if (!(b = closestAttr(e.target, "data-m", this))) return;
   var m = b.getAttribute("data-m");
   if (m === "zu") $("menu").className = "sheet";
-  else if (m === "reset") { lsSet("einkauf.gaenge", "[]"); drawMenu(); $("katTabs").innerHTML = ""; Einkauf.refresh(); }
+  else if (m === "reset") { lsSet("einkauf.gaenge.modus", "auto"); lsSet("einkauf.gaenge", "[]"); drawMenu(); $("katTabs").innerHTML = ""; Einkauf.refresh(); }
   else if (m === "text") { var t = listeAlsText(); if (t) teilen(t); else toast("Die Liste ist leer"); }
   else if (m === "link") teilen("", Einkauf.inviteLink());
   else if (m === "verb") verbinden();
@@ -627,6 +663,9 @@ $("menu").addEventListener("click", function (e) {
 /* ---------- Start ---------- */
 Einkauf.subscribe(render);
 renderSugg();
+ladeVerlauf();
+document.addEventListener("visibilitychange", function () { if (!document.hidden) ladeVerlauf(); });
+setInterval(function () { if (!document.hidden) ladeVerlauf(); }, 600000);
 if ("serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
 </script>
 </body>

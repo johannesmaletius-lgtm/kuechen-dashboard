@@ -69,3 +69,9 @@ grant execute on function public.einkauf_liste(text), public.einkauf_hinzu(text,
 -- einkauf_liste liefert zusätzlich von, anzahl.
 -- einkauf_hinzu(p_code, p_name, p_spec, p_vielleicht, p_gruppe, p_von default '') merkt sich, wer den Artikel draufgesetzt hat.
 -- einkauf_status zählt anzahl hoch, wenn ein Artikel von 'needed' auf 'recent' (gekauft) wechselt.
+
+-- ===== Kauf-Protokoll fürs Lernen (eingespielt) =====
+-- Tabelle einkauf_kauflog (liste, gruppe, name, von, at), RLS an, keine Policies; Einträge älter als 1 Jahr werden gelöscht.
+-- einkauf_status(p_code, p_id, p_status, p_von default ''): schreibt beim Abhaken (needed -> recent, nicht "vielleicht")
+--   einen Eintrag; "Rückgängig" innerhalb von 2 Minuten löscht ihn wieder und zählt anzahl zurück.
+-- einkauf_verlauf(p_code): Käufe der letzten 180 Tage (name, gruppe, von, at) für shared/lernen.js.

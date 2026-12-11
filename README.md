@@ -5,5 +5,6 @@
 
 Die Einkaufsliste ist nur mit dem geheimen Einladungslink erreichbar.
 
-Der Artikelkatalog (`shared/katalog.js`) ist im Umfang an die Artikelvorlagen von
-[KitchenOwl](https://github.com/TomBursch/kitchenowl) angelehnt.
+Ideen aus [KitchenOwl](https://github.com/TomBursch/kitchenowl) (Open Source):
+- Umfang des Artikelkatalogs (`shared/katalog.js`)
+- Gang-Reihenfolge aus der Abhak-Reihenfolge lernen und "Passt dazu"-Vorschläge (`shared/lernen.js`)

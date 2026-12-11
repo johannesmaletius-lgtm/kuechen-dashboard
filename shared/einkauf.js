@@ -15,7 +15,7 @@ var PERSONEN = ["Person 1", "Person 2", "Person 3", "Person 4"];
 var Einkauf = (function () {
   var cfg = window.EINKAUF_CONFIG || {};
   var LOCAL_KEY = "einkauf.local.v1", CODE_KEY = "einkauf.code", GRUPPE_KEY = "einkauf.gruppe", ICH_KEY = "einkauf.ich",
-      CACHE_KEY = "einkauf.cache.v1", OUT_KEY = "einkauf.outbox.v1";
+      CACHE_KEY = "einkauf.cache.v1", OUT_KEY = "einkauf.outbox.v1", LOG_KEY = "einkauf.log.v1", VERLAUF_KEY = "einkauf.verlauf.v1";
 
   (function grabCode() {
     var m = /[?&]liste=([A-Za-z0-9_-]{16,})/.exec(location.search);
@@ -109,7 +109,7 @@ var Einkauf = (function () {
     var f = op.id && op.id.charAt(0) !== "t" ? { id: op.id } : finde(server, { name: op.name, gruppe: op.gruppe });
     if (!f) return Promise.resolve();       // Artikel gibt es auf dem Server nicht (mehr)
     a.p_id = f.id;
-    if (op.t === "status") { a.p_status = op.status; return rpc("einkauf_status", a); }
+    if (op.t === "status") { a.p_status = op.status; a.p_von = op.von || ""; return rpc("einkauf_status", a); }
     if (op.t === "spec") { a.p_spec = op.spec || ""; return rpc("einkauf_spec", a); }
     return rpc("einkauf_loeschen", a);
   }
@@ -148,16 +148,20 @@ var Einkauf = (function () {
 
   function aendern(ops) {
     var ts = now();
-    ops.forEach(function (op) { op.ts = ts; if (op.t === "add") { op.tid = uid(online() ? "t" : "l"); op.gruppe = op.gruppe || gruppe(); op.von = op.von === undefined ? ls(ICH_KEY) : op.von; } });
+    ops.forEach(function (op) { op.ts = ts; if (op.t === "status") op.von = ls(ICH_KEY); if (op.t === "add") { op.tid = uid(online() ? "t" : "l"); op.gruppe = op.gruppe || gruppe(); op.von = op.von === undefined ? ls(ICH_KEY) : op.von; } });
     if (online()) {
       ops.forEach(function (op) { if (op.t !== "add") { var f = finde(all, { id: op.id }); if (f) { op.name = f.name; op.gruppe = f.gruppe || "wg"; } } });
       outbox = outbox.concat(ops); jset(OUT_KEY, outbox);
       emit();
       return senden();
     }
-    var l = jget(LOCAL_KEY, []);
-    ops.forEach(function (op) { anwenden(l, op); });
-    jset(LOCAL_KEY, l); emit();
+    var l = jget(LOCAL_KEY, []), log = jget(LOG_KEY, []);
+    ops.forEach(function (op) {
+      var f = op.t === "status" ? finde(l, op) : null;
+      if (f && f.status === "needed" && !f.vielleicht && op.status === "recent") log.push({ name: f.name, gruppe: f.gruppe || "wg", von: op.von || "", at: op.ts });
+      anwenden(l, op);
+    });
+    jset(LOCAL_KEY, l); jset(LOG_KEY, log.slice(-3000)); emit();
     return Promise.resolve();
   }
   function byId(id) { for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i]; return null; }
@@ -206,6 +210,15 @@ var Einkauf = (function () {
       ]);
     },
     byId: byId,
+    /* Kauf-Protokoll der letzten Monate (für Lernen.js); höchstens alle 10 Minuten neu vom Server */
+    verlauf: function (frisch) {
+      if (!online()) return Promise.resolve(jget(LOG_KEY, []));
+      var c = jget(VERLAUF_KEY, null);
+      if (c && c.code === code() && !frisch && Date.now() - c.t < 600000) return Promise.resolve(c.log);
+      return rpc("einkauf_verlauf", { p_code: code() }).then(function (log) {
+        log = log || []; jset(VERLAUF_KEY, { code: code(), t: Date.now(), log: log }); return log;
+      }, function () { return c && c.code === code() ? c.log : []; });
+    },
     inviteLink: function (base) { return online() ? (base || location.href.split("?")[0]) + "?liste=" + code() : ""; },
 
     /* ---------- Nachfragen an die Küche ---------- */
