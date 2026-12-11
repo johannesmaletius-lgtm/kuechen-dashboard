@@ -1,8 +1,8 @@
 /* Offline-Fähigkeit der Einkaufs-App: Dateien kommen frisch aus dem Netz,
    bei schlechtem Empfang (> 2,5 s) oder ohne Netz aus dem Zwischenspeicher.
    Die Liste selbst (Supabase) geht nicht über diesen Speicher. */
-var CACHE = "einkauf-v5";
-var DATEIEN = ["./", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png",
+var CACHE = "einkauf-v6";
+var DATEIEN = ["./", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./scanner.js",
   "../config.js", "../shared/katalog.js", "../shared/einkauf.js", "../shared/lernen.js", "../shared/rezepte.js", "../shared/gruppen.js"];
 
 self.addEventListener("install", function (e) {
