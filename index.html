@@ -210,14 +210,14 @@
   .nw .tt { font-size: 18px; font-weight: 500; line-height: 1.3; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
   /* ---------- Ecke unten links: Timer + Wo ist? ---------- */
-  .corner { position: fixed; left: 24px; bottom: 16px; z-index: 6; display: flex; gap: 10px; }
-  .cbtn { height: 58px; min-width: 58px; border: 0; border-radius: 999px; text-decoration: none; color: #fff;
+  .corner { position: fixed; left: 28px; bottom: 13px; z-index: 6; display: flex; gap: 10px; }
+  .cbtn { height: 38px; min-width: 38px; border: 0; border-radius: 999px; text-decoration: none; color: #fff;
     background: rgba(255,255,255,.16); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 6px 18px rgba(0,0,0,.18);
     -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0; font: inherit; font-size: 19px; font-weight: 600; }
-  .cbtn svg { width: 32px; height: 32px; flex: none; }
-  .cbtn.run { background: rgba(255,159,10,.9); color: #1c1b22; padding: 0 20px 0 14px; }
-  .cbtn.done { background: var(--coral); color: #fff; padding: 0 20px 0 14px; animation: pulse 1s infinite; }
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0; font: inherit; font-size: 15px; font-weight: 600; }
+  .cbtn svg { width: 22px; height: 22px; flex: none; }
+  .cbtn.run { background: rgba(255,159,10,.9); color: #1c1b22; padding: 0 14px 0 9px; }
+  .cbtn.done { background: var(--coral); color: #fff; padding: 0 14px 0 9px; animation: pulse 1s infinite; }
   @keyframes pulse { 50% { transform: scale(1.08); } }
   /* ---------- Timer: fährt oben wie eine Dynamic Island heraus ---------- */
   .sheet { position: fixed; inset: 0; background: rgba(0,0,0,.22); z-index: 10; display: none; align-items: flex-start; justify-content: center; }
