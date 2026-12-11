@@ -40,13 +40,16 @@
   .title { font-size: 40px; font-weight: 600; letter-spacing: -.5px; margin: 4px 0 22px; }
 
   /* ---------- Slide 1: Übersicht ---------- */
-  .home { flex: 1; display: flex; gap: 48px; }
-  .home-left { flex: 1.25; display: flex; flex-direction: column; justify-content: flex-start; padding-top: 6px; min-width: 0; }
+  /* Raster: eine Kartenform, ein Abstand, ein Überschriften-Stil für alles auf der Startseite */
+  .home { --gap: 14px; flex: 1; min-height: 0; display: grid; grid-template-columns: 1.08fr 1fr; column-gap: 34px; }
+  .home-left { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .home-right { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr; gap: var(--gap); min-width: 0; min-height: 0; }
+  .span2 { grid-column: span 2; }
   .greet { font-size: 24px; color: var(--soft); font-weight: 400; }
   .clock { font-size: 150px; font-weight: 200; line-height: .95; letter-spacing: -6px; margin: 6px 0 10px -6px; }
   .today { font-size: 28px; font-weight: 300; color: var(--soft); }
-  .wline { display: flex; align-items: center; gap: 18px; margin-top: 18px; }
-  .temp { display: flex; align-items: flex-start; font-size: 140px; font-weight: 200; line-height: 1; letter-spacing: -4px; margin-top: .42em; }
+  .wline { display: flex; align-items: center; gap: 18px; margin-top: 6px; }
+  .temp { display: flex; align-items: flex-start; font-size: 124px; font-weight: 200; line-height: 1; letter-spacing: -4px; margin-top: .38em; }
   .temp .deg { position: relative; display: block; height: 1.07em; width: .64em; margin: -.065em 0 0 .01em; }
   .temp .deg svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
   /* ruhiger Regen nur über dem Schirm */
@@ -66,14 +69,12 @@
   .wline .ico { font-size: 64px; }
   .wline .t { font-size: 58px; font-weight: 200; }
   .wline .d { font-size: 19px; color: var(--soft); line-height: 1.4; }
-  .home-right { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: 14px; padding-top: 6px; min-width: 0; }
-  .panel { background: var(--glass); border-radius: 26px; padding: 20px 22px; }
-  .panel h3 { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); font-weight: 600; margin-bottom: 12px; }
+  .panel, .zk { background: var(--glass); border-radius: 24px; padding: 16px 20px 18px; min-width: 0; overflow: hidden; }
+  .panel h3, .zk h3 { display: flex; align-items: center; gap: 8px; height: 18px; font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--faint); font-weight: 600; margin-bottom: 10px; white-space: nowrap; }
+  .panel h3 i, .zk h3 i { font-style: normal; font-size: 15px; letter-spacing: 0; filter: saturate(.8); }
+  .panel h3 .more { margin-left: auto; letter-spacing: .04em; text-transform: none; font-weight: 500; }
   /* Bus-Karten Übersicht */
-  .busrow { display: flex; gap: 14px; }
-  .zk { flex: 1; min-width: 0; background: var(--glass); border-radius: 26px; padding: 18px 20px 16px; }
-  .zk h3 { display: flex; align-items: center; gap: 7px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); font-weight: 600; margin-bottom: 8px; }
-  .zk h3 b { color: var(--soft); font-weight: 600; }
   .zk .hero { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .zk .m { font-size: 46px; font-weight: 300; letter-spacing: -1.5px; line-height: 1.05; white-space: nowrap; }
   .zk .m small { font-size: 18px; color: var(--soft); margin-left: 3px; letter-spacing: 0; }
@@ -86,16 +87,17 @@
   .zk .dann b { color: var(--soft); font-weight: 500; }
   .zk .dann .badge { min-width: 26px; height: 20px; font-size: 12px; border-radius: 6px; margin-left: 6px; vertical-align: 1px; }
   /* Müll */
-  .muell { display: flex; gap: 10px; }
-  .mu { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 4px 0; }
-  .mu .dot { width: 14px; height: 38px; border-radius: 7px; flex: none; }
-  .mu .x { min-width: 0; font-size: 17px; font-weight: 600; white-space: nowrap; }
+  .muell { display: flex; flex-direction: column; gap: 12px; }
+  .mu { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .mu .dot { width: 10px; height: 36px; border-radius: 5px; flex: none; }
+  .mu .x { min-width: 0; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mu .x small { display: block; font-size: 14px; font-weight: 400; color: var(--soft); }
   .mu.bald .x small { color: var(--amber); font-weight: 600; }
   .badge { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 32px; border-radius: 10px;
     font-weight: 700; font-size: 17px; color: #17151c; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { background: var(--glass2); border-radius: 999px; padding: 7px 13px; font-size: 17px; }
+  .home .chips { gap: 6px; } .home .chip { padding: 6px 12px; font-size: 16px; }
   .empty { color: var(--faint); font-size: 17px; }
 
   /* ---------- Slide 2: Abfahrten ---------- */
@@ -187,11 +189,25 @@
   .apps { display: flex; gap: 12px; margin-top: 14px; }
   .appbtn { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 18px; padding: 14px 22px; border-radius: 18px; color: #fff; }
   .appbtn.sp { background: #1db954; } .appbtn.yt { background: #ff0033; }
-  .hm { display: flex; align-items: center; gap: 14px; }
-  .hm .c { width: 54px; height: 54px; border-radius: 12px; background: var(--glass2) center / cover; flex: none; }
-  .hm .x { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hm .x small { display: block; font-size: 14px; color: var(--soft); font-weight: 400; }
-  .hm button { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--ink); color: #1c1b22; font-size: 18px; }
+  .mcard { display: flex; flex-direction: column; }
+  .mcard #homeMusic { flex: 1; display: flex; align-items: center; min-height: 0; }
+  .hm { flex: 1; display: flex; align-items: center; gap: 20px; min-width: 0; }
+  .hm .c { width: 112px; height: 112px; border-radius: 16px; background: var(--glass2) center / cover; flex: none; box-shadow: 0 10px 28px rgba(0,0,0,.25);
+    display: flex; align-items: center; justify-content: center; font-size: 44px; }
+  .hm .x { flex: 1; min-width: 0; }
+  .hm .ti { font-size: 22px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hm .ar { font-size: 16px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .hm .bar { height: 4px; border-radius: 2px; background: var(--glass2); margin: 14px 0 12px; overflow: hidden; }
+  .hm .bar i { display: block; height: 100%; background: var(--ink); border-radius: 2px; }
+  .hm .ct { display: flex; align-items: center; gap: 12px; }
+  .hm button { width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--glass2); color: var(--ink); font-size: 17px; }
+  .hm button.pp { width: 56px; height: 56px; background: var(--ink); color: #1c1b22; font-size: 20px; }
+  .hm .go { width: auto; height: 44px; padding: 0 20px; border-radius: 999px; background: var(--ink); color: #1c1b22; font: inherit; font-size: 16px; font-weight: 600; margin-top: 14px; }
+  /* Nachrichten */
+  .news { margin-top: auto; }
+  .nw + .nw { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair); }
+  .nw .tl { font-size: 13px; color: var(--amber); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nw .tt { font-size: 18px; font-weight: 500; line-height: 1.3; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
   /* ---------- Timer ---------- */
   .fab { position: fixed; right: 24px; bottom: 16px; z-index: 6; font: inherit; font-size: 17px; font-weight: 600; border: 0; border-radius: 999px;
@@ -222,15 +238,14 @@
           <div class="clock num" id="clock">--:--</div>
           <div class="today" id="today"></div>
           <div class="wline" id="wline"></div>
-          </div>
+          <div class="panel news"><h3><i>📰</i>Tagesschau</h3><div id="homeNews"><div class="empty">Lade …</div></div></div>
+        </div>
         <div class="home-right">
-          <div class="busrow">
-            <div class="zk"><h3>🚌 <b>Hauptbahnhof</b></h3><div id="toHbf"><div class="empty">Lade …</div></div></div>
-            <div class="zk"><h3>🎓 <b>Uni</b></h3><div id="toUni"><div class="empty">Lade …</div></div></div>
-          </div>
-          <div class="panel"><h3 id="homeShopTitle">Einkaufsliste</h3><div class="chips" id="homeShop"></div></div>
-          <div class="panel"><h3>Musik</h3><div id="homeMusic"></div></div>
-          <div class="panel"><h3>Müll</h3><div class="muell" id="homeMuell"></div></div>
+          <div class="zk"><h3><i>🚌</i>Hauptbahnhof</h3><div id="toHbf"><div class="empty">Lade …</div></div></div>
+          <div class="zk"><h3><i>🎓</i>Uni</h3><div id="toUni"><div class="empty">Lade …</div></div></div>
+          <div class="panel"><h3><i>🛒</i><span id="homeShopTitle">Einkauf</span></h3><div class="chips" id="homeShop"></div></div>
+          <div class="panel"><h3><i>🗑️</i>Müll</h3><div class="muell" id="homeMuell"></div></div>
+          <div class="panel mcard span2"><h3><i>🎵</i>Musik</h3><div id="homeMusic"></div></div>
         </div>
       </div>
     </section>
@@ -571,6 +586,17 @@ function renderZiel(el, list, n) {
          : '<div class="dann"><span>Abfahrt</span><b class="num">' + pad(a.real.getHours()) + ":" + pad(a.real.getMinutes()) + ' Uhr</b></div>';
   $(el).innerHTML = h;
 }
+/* ---------- Tagesschau: die 2 wichtigsten Meldungen ---------- */
+function loadNews() {
+  fetch("https://www.tagesschau.de/api2u/homepage").then(function (r) { return r.json(); }).then(function (d) {
+    var n = (d.news || []).filter(function (x) { return x.title; }).slice(0, 2);
+    if (!n.length) return;
+    $("homeNews").innerHTML = n.map(function (x) {
+      return '<div class="nw"><div class="tl">' + (x.breakingNews ? "Eilmeldung · " : "") + esc(x.topline || "") + '</div><div class="tt">' + esc(x.title) + '</div></div>';
+    }).join("");
+  }).catch(function () { if (/Lade/.test($("homeNews").textContent)) $("homeNews").innerHTML = '<div class="empty">Nachrichten gerade nicht erreichbar.</div>'; });
+}
+loadNews(); setInterval(loadNews, 15 * 60 * 1000);
 function renderMuell() {
   $("homeMuell").innerHTML = Muell.naechste().map(function (x) {
     var d = x.datum, wann = x.tage <= 0 ? "Heute" : x.tage === 1 ? "Morgen · rausstellen!" :
@@ -611,8 +637,8 @@ function renderShop(items, st) {
   $("needed").innerHTML = need.length ? need.map(function (i) { return tileHtml(i, ""); }).join("") : '<div class="empty">Alles da 🎉 Tippe oben, was fehlt.</div>';
   $("recent").innerHTML = rec.slice(0, 18).map(function (i) { return tileHtml(i, "recent"); }).join("");
   $("recentTitle").style.display = rec.length ? "" : "none";
-  $("homeShop").innerHTML = need.length ? need.slice(0, 12).map(function (i) { return '<span class="chip">' + katalogInfo(i.name).emoji + " " + esc(i.name) + '</span>'; }).join("") +
-    (need.length > 12 ? '<span class="chip">+' + (need.length - 12) + '</span>' : "") +
+  $("homeShop").innerHTML = need.length ? need.slice(0, 5).map(function (i) { return '<span class="chip">' + katalogInfo(i.name).emoji + " " + esc(i.name) + '</span>'; }).join("") +
+    (need.length > 5 ? '<span class="chip">+' + (need.length - 5) + '</span>' : "") +
     (maybe.length ? '<span class="chip maybe">? ' + maybe.length + ' nachschauen</span>' : "") : (maybe.length ? '<span class="chip maybe">? ' + maybe.length + ' nachschauen</span>' : '<div class="empty">Nichts auf der Liste.</div>');
   renderSugg();
   $("homeShopTitle").textContent = "Einkauf · " + (GRUPPEN.filter(function (g) { return g.id === Einkauf.gruppe(); })[0] || {}).name;
@@ -700,8 +726,8 @@ function mmss(ms) { var s = Math.max(0, Math.floor(ms / 1000)); return Math.floo
 function spItem() { return sp && sp.item ? sp.item : null; }
 function spCover(it) { var im = it && ((it.album && it.album.images) || it.images || (it.show && it.show.images)); return im && im.length ? im[0].url : ""; }
 function hmLeer() {
-  $("homeMusic").innerHTML = '<div class="hm"><div class="c" style="display:flex;align-items:center;justify-content:center;font-size:26px">🎧</div>' +
-    '<div class="x">Gerade läuft nichts<small>' + (Spotify.angemeldet() ? "Tippen, um Musik zu starten" : "Spotify verbinden") + '</small></div><button data-go="4">▶</button></div>';
+  $("homeMusic").innerHTML = '<div class="hm"><div class="c">🎧</div><div class="x"><div class="ti">Gerade läuft nichts</div><div class="ar">' +
+    (Spotify.angemeldet() ? "Spotify ist verbunden" : "Spotify noch nicht verbunden") + '</div><button class="go">Musik öffnen</button></div></div>';
 }
 function renderMusik() {
   var el = $("music"), hm = $("homeMusic");
@@ -729,8 +755,9 @@ function renderMusik() {
     (spDevs ? spDevs.map(function (d) { return '<button data-dev="' + esc(d.id) + '" class="' + (d.is_active ? "on" : "") + '">' + esc(d.name) + '</button>'; }).join("") : '') + '</div>' +
     '<div class="mnote">' + esc(spNote) + '</div></div>';
   if (it) {
-    hm.innerHTML = '<div class="hm"><div class="c" style="background-image:url(' + spCover(it) + ')"></div><div class="x">' + esc(it.name) + '<small>' + esc(artist) + '</small></div>' +
-      '<button data-sp="pp">' + (playing ? "❚❚" : "▶") + '</button></div>';
+    hm.innerHTML = '<div class="hm"><div class="c" style="background-image:url(' + spCover(it) + ')"></div><div class="x"><div class="ti">' + esc(it.name) + '</div><div class="ar">' + esc(artist) +
+      (dev ? ' · ' + esc(dev.name) : '') + '</div><div class="bar"><i style="width:' + (dur ? Math.min(100, prog / dur * 100) : 0) + '%"></i></div>' +
+      '<div class="ct"><button data-sp="prev">⏮</button><button class="pp" data-sp="pp">' + (playing ? "❚❚" : "▶") + '</button><button data-sp="next">⏭</button></div></div></div>';
   } else hmLeer();
 }
 function spFehler(e) {
