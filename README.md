@@ -16,5 +16,5 @@ Strichcode-Scanner in der Handy-App (`einkauf/scanner.js`), wie bei Bring:
 Fürs Dashboard außerdem:
 - Unwetterwarnungen des DWD über [Bright Sky](https://github.com/jdemaeyer/brightsky) (`shared/wetterplus.js`)
 - Regen in den nächsten zwei Stunden, Pollen, UV und Luft über [Open-Meteo](https://github.com/open-meteo/open-meteo)
-- Nachtmodus nach dem Vorbild von [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) (`shared/nacht.js`)
+- Ruhebildschirm (nach 30 Minuten ohne Berühren, nachts nach 2 Minuten): Glühwürmchen-Uhr im Stil „Firefly Pointillism“ aus [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar), Idee zum Nachtmodus von [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) (`shared/ruhe.js`, zum Ausprobieren `?ruhe` bzw. `?nacht`)
 - Feiertage in Bayern, berechnet wie in [date-holidays](https://github.com/commenthol/date-holidays) (`shared/feiertage.js`)

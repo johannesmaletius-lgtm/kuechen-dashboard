@@ -568,7 +568,7 @@
 <script src="shared/muell.js"></script>
 <script src="shared/feiertage.js"></script>
 <script src="shared/wetterplus.js"></script>
-<script src="shared/nacht.js"></script>
+<script src="shared/ruhe.js"></script>
 <script>
 /* ===================== EINSTELLUNGEN ===================== */
 var LAT = 49.0134, LON = 12.1016;
@@ -577,7 +577,6 @@ var STOPS = [
   { id: "HALTESTELLE_2", name: "Haltestelle 2", kurz: "Haltestelle 2", line: "7", color: "#c4a8ff" },
   { id: "HALTESTELLE_3", name: "Haltestelle 3", kurz: "Haltestelle 3", line: "6", color: "#7fe0d0" }
 ];
-var AUTO_ADVANCE_S = 25;      // Slides wechseln automatisch (außer Einkaufsliste)
 var BACK_HOME_S = 180;        // nach so viel Ruhe zurück zur Übersicht
 /* ========================================================= */
 
@@ -651,8 +650,7 @@ setInterval(function () {
   if (document.activeElement && document.activeElement.tagName === "INPUT") return;
   if (idle > BACK_HOME_S && cur !== 0 && cur < 3) { go(0); return; }
   if (idle > BACK_HOME_S + 60 && cur >= 3) { go(0); return; }
-  if (idle > AUTO_ADVANCE_S && cur < 2 && (Date.now() - (go.at || 0)) / 1000 > AUTO_ADVANCE_S) { go.at = Date.now(); go(cur + 1); }
-  else if (idle > AUTO_ADVANCE_S && cur === 2 && (Date.now() - (go.at || 0)) / 1000 > AUTO_ADVANCE_S) { go.at = Date.now(); go(0); }
+  // kein automatisches Weiterblättern mehr: ohne Berühren bleibt die Übersicht stehen
 }, 1000);
 
 /* ---------- Wetter ---------- */
