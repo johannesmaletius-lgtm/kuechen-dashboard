@@ -211,38 +211,38 @@
 
   /* ---------- Ecke unten links: Timer + Wo ist? ---------- */
   .corner { position: fixed; left: 24px; bottom: 16px; z-index: 6; display: flex; gap: 10px; }
-  .cbtn { height: 46px; min-width: 46px; border: 0; border-radius: 999px; background: var(--glass); color: var(--soft);
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 13px; font: inherit; font-size: 17px; font-weight: 600; text-decoration: none; }
-  .cbtn svg { width: 22px; height: 22px; flex: none; }
-  .cbtn .appic { width: 46px; height: 46px; border-radius: 11px; box-shadow: 0 4px 14px rgba(0,0,0,.28); }
-  .cbtn.app, .cbtn.idle { background: none; padding: 0; min-width: 0; }
-  .cbtn.run .appic, .cbtn.done .appic { width: 32px; height: 32px; border-radius: 8px; box-shadow: none; margin-left: -6px; }
-  .cbtn.run { background: var(--amber); color: #1c1b22; padding: 0 16px 0 13px; }
-  .cbtn.done { background: var(--coral); color: #fff; padding: 0 16px 0 13px; animation: pulse 1s infinite; }
+  .cbtn { height: 58px; min-width: 58px; border: 0; border-radius: 999px; text-decoration: none; color: #fff;
+    background: rgba(255,255,255,.16); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 6px 18px rgba(0,0,0,.18);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0; font: inherit; font-size: 19px; font-weight: 600; }
+  .cbtn svg { width: 32px; height: 32px; flex: none; }
+  .cbtn.run { background: rgba(255,159,10,.9); color: #1c1b22; padding: 0 20px 0 14px; }
+  .cbtn.done { background: var(--coral); color: #fff; padding: 0 20px 0 14px; animation: pulse 1s infinite; }
   @keyframes pulse { 50% { transform: scale(1.08); } }
-  /* ---------- Timer (Wisch-Räder wie in der Uhr-App) ---------- */
-  .sheet { position: fixed; inset: 0; background: rgba(10,10,16,.72); z-index: 10; display: none; align-items: center; justify-content: center; }
+  /* ---------- Timer wie im Kontrollzentrum: orange Skala zum Wischen ---------- */
+  .sheet { position: fixed; inset: 0; background: rgba(10,10,16,.55); z-index: 10; display: none; align-items: center; justify-content: center; }
   .sheet.open { display: flex; }
-  .sheetbox { background: #1f1d27; border-radius: 34px; padding: 26px 34px 30px; width: 560px; text-align: center; box-shadow: 0 30px 80px rgba(0,0,0,.4); }
-  .shead { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--faint); font-weight: 600; margin-bottom: 10px; }
-  .wheels { position: relative; display: flex; justify-content: center; gap: 6px; height: 280px; margin: 0 auto 24px; }
-  .wheels::before { content: ""; position: absolute; left: 0; right: 0; top: 112px; height: 56px; border-radius: 14px; background: rgba(255,255,255,.09); pointer-events: none; }
-  .wcol { position: relative; width: 150px; display: flex; }
-  .wheel { flex: 1; height: 280px; overflow-y: scroll; -webkit-overflow-scrolling: touch; scroll-snap-type: y mandatory; scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); }
-  .wheel::-webkit-scrollbar { display: none; }
-  .wheel div { height: 56px; line-height: 56px; scroll-snap-align: center; font-size: 34px; font-weight: 400; text-align: right; padding-right: 64px; color: var(--ink); }
-  .wheel .pad { scroll-snap-align: none; }
-  .wcol label { position: absolute; right: 12px; top: 112px; line-height: 56px; font-size: 18px; font-weight: 600; color: var(--ink); pointer-events: none; }
-  .tbig { font-size: 120px; font-weight: 200; letter-spacing: -3px; line-height: 1; margin: 46px 0 22px; }
-  .tsub { font-size: 18px; color: var(--soft); margin-bottom: 40px; }
-  .tring { height: 6px; border-radius: 3px; background: rgba(255,255,255,.1); overflow: hidden; margin: 0 20px 34px; }
-  .tring i { display: block; height: 100%; background: var(--amber); border-radius: 3px; transition: width .25s linear; }
-  .trow { display: flex; justify-content: space-between; padding: 0 10px; }
-  .trow button { width: 92px; height: 92px; border-radius: 50%; font: inherit; font-size: 17px; font-weight: 600; border: 0;
-    background: rgba(255,255,255,.12); color: var(--ink); box-shadow: 0 0 0 3px #1f1d27, 0 0 0 5px rgba(255,255,255,.12); }
-  .trow .go { background: rgba(143,227,176,.22); color: var(--mint); box-shadow: 0 0 0 3px #1f1d27, 0 0 0 5px rgba(143,227,176,.22); }
-  .trow .go.pause { background: rgba(255,195,107,.22); color: var(--amber); box-shadow: 0 0 0 3px #1f1d27, 0 0 0 5px rgba(255,195,107,.22); }
+  .sheetbox { background: #000; border-radius: 46px; padding: 30px 0 30px; width: 640px; box-shadow: 0 30px 90px rgba(0,0,0,.55); color: #ff9f0a; }
+  .ruler { position: relative; height: 104px; overflow-x: scroll; overflow-y: hidden; -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+  .ruler::-webkit-scrollbar { display: none; }
+  .rin { position: relative; height: 100%; display: flex; padding: 0 313px; }
+  .tk { flex: none; width: 14px; height: 100%; position: relative; scroll-snap-align: center; }
+  .tk i { position: absolute; left: 5.5px; top: 46px; width: 3px; height: 52px; border-radius: 2px; background: #ff9f0a; opacity: .32; transition: opacity .12s; }
+  .tk.on i { opacity: 1; }
+  .tk b { position: absolute; left: 50%; top: 0; transform: translateX(-50%); font-size: 30px; font-weight: 500; color: #ff9f0a; opacity: .4; white-space: nowrap; }
+  .tk.on b { opacity: 1; }
+  .tri { width: 0; height: 0; margin: 4px auto 0; border-left: 11px solid transparent; border-right: 11px solid transparent; border-bottom: 17px solid #ff9f0a; border-radius: 3px; }
+  .tfoot { display: flex; align-items: flex-end; justify-content: space-between; padding: 18px 42px 0; }
+  .tbtns { display: flex; gap: 10px; padding-bottom: 12px; }
+  .tbtns button { font: inherit; font-size: 26px; font-weight: 500; border: 0; border-radius: 999px; padding: 14px 30px; background: rgba(255,159,10,.2); color: #ff9f0a; }
+  .tbtns button.sec { background: rgba(255,255,255,.12); color: #fff; }
+  .sheet.running .tbtns button { font-size: 22px; padding: 13px 22px; }
+  .sheet.running .tbig { font-size: 92px; }
+  .tbig { font-size: 104px; font-weight: 300; letter-spacing: -2px; line-height: 1; color: #ff9f0a; }
+  .tsub { font-size: 18px; color: rgba(255,159,10,.7); text-align: right; margin-top: 4px; min-height: 22px; }
+  .ruler, .tri { transition: opacity .25s; }
+  .sheet.running .ruler, .sheet.running .tri { opacity: .25; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -321,25 +321,17 @@
 <nav class="dots" id="dots"></nav>
 <div class="corner">
   <button class="cbtn num" id="fab" aria-label="Timer"></button>
-  <a class="cbtn app" id="findmy" href="findmy://" aria-label="Wo ist?"><svg class="appic" viewBox="0 0 60 60"><defs><linearGradient id="fmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ee07a"/><stop offset="1" stop-color="#1fb84a"/></linearGradient></defs><rect width="60" height="60" rx="13.5" fill="url(#fmg)"/><circle cx="30" cy="30" r="21" fill="none" stroke="#fff" stroke-width="2.6" opacity=".55"/><circle cx="30" cy="30" r="13.5" fill="none" stroke="#fff" stroke-width="2.6" opacity=".8"/><circle cx="30" cy="30" r="6.5" fill="#fff"/><circle cx="30" cy="30" r="4" fill="#2f8bff"/></svg></a>
+  <a class="cbtn" id="findmy" href="findmy://" aria-label="Wo ist?"><svg viewBox="0 0 32 32"><defs><clipPath id="mc"><rect x="3" y="3" width="26" height="26" rx="6"/></clipPath></defs><g clip-path="url(#mc)"><rect x="3" y="3" width="26" height="26" fill="#f4efe6"/><path d="M3 21 L29 9" stroke="#fff" stroke-width="5"/><path d="M3 21 L29 9" stroke="#f6c86b" stroke-width="2.2"/><path d="M14 3 L18 29" stroke="#fff" stroke-width="3.2"/><rect x="20" y="17" width="9" height="12" fill="#bfe3a6"/><rect x="3" y="3" width="8" height="8" fill="#cde4f7"/></g><circle cx="15" cy="18" r="6.3" fill="#fff" stroke="#c9c3ba" stroke-width="1"/><path d="M15 13.6 L18.3 21.4 L15 19.6 L11.7 21.4 Z" fill="#8e8a84"/></svg></a>
 </div>
 
 <div class="sheet" id="sheet">
   <div class="sheetbox">
-    <div class="shead">Timer</div>
-    <div id="tSet">
-      <div class="wheels">
-        <div class="wcol"><div class="wheel" id="wh"></div><label>Std.</label></div>
-        <div class="wcol"><div class="wheel" id="wm"></div><label>Min.</label></div>
-        <div class="wcol"><div class="wheel" id="ws"></div><label>Sek.</label></div>
-      </div>
+    <div class="ruler" id="ruler"><div class="rin" id="rin"></div></div>
+    <div class="tri"></div>
+    <div class="tfoot">
+      <div class="tbtns"><button id="tGo">Timer starten</button><button class="sec" id="tReset" style="display:none">Abbrechen</button></div>
+      <div><div class="tbig num" id="tbig">15:00</div><div class="tsub" id="tsub"></div></div>
     </div>
-    <div id="tShow" style="display:none">
-      <div class="tbig num" id="tbig">00:00</div>
-      <div class="tsub" id="tsub"></div>
-      <div class="tring"><i id="tbar"></i></div>
-    </div>
-    <div class="trow"><button id="tReset">Abbrechen</button><button class="go" id="tGo">Start</button></div>
   </div>
 </div>
 
@@ -728,67 +720,70 @@ function beep() {
       g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.5, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + .35); o.start(t0); o.stop(t0 + .4); }
   } catch (e) {}
 }
-var tTotal = 0;
-var IC_TIMER = '<svg class="appic" viewBox="0 0 60 60"><rect width="60" height="60" rx="13.5" fill="#111"/><circle cx="30" cy="30" r="23" fill="#fff"/><rect x="29.3" y="8.6" width="1.4" height="4" fill="#111" transform="rotate(0 30 30)"/><rect x="29.3" y="8.6" width="1.4" height="2.4" fill="#111" transform="rotate(30 30 30)"/><rect x="29.3" y="8.6" width="1.4" height="2.4" fill="#111" transform="rotate(60 30 30)"/><rect x="29.3" y="8.6" width="1.4" height="4" fill="#111" transform="rotate(90 30 30)"/><rect x="29.3" y="8.6" width="1.4" height="2.4" fill="#111" transform="rotate(120 30 30)"/><rect x="29.3" y="8.6" width="1.4" height="2.4" fill="#111" transform="rotate(150 30 30)"/><rect x="29.3" y="8.6" width="1.4" height="4" fill="#111" transform="rotate(180 30 30)"/><rect x="29.3" y="8.6" width="1.4" height="2.4" fill="#111" transform="rotate(210 30 30)"/><rect x="29.3" y="8.6" width="1.4" height="2.4" fill="#111" transform="rotate(240 30 30)"/><rect x="29.3" y="8.6" width="1.4" height="4" fill="#111" transform="rotate(270 30 30)"/><rect x="29.3" y="8.6" width="1.4" height="2.4" fill="#111" transform="rotate(300 30 30)"/><rect x="29.3" y="8.6" width="1.4" height="2.4" fill="#111" transform="rotate(330 30 30)"/><path d="M30 30 L30 15" stroke="#111" stroke-width="2.6" stroke-linecap="round"/><path d="M30 30 L40 34" stroke="#111" stroke-width="2.6" stroke-linecap="round"/><path d="M30 34 L30 11" stroke="#ff9500" stroke-width="1.2" stroke-linecap="round" transform="rotate(130 30 30)"/><circle cx="30" cy="30" r="2" fill="#ff9500"/></svg>';
+var tTotal = 0, tWahl = +(localStorage.getItem("timer.min") || 15);
+var IC_TIMER = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M16 4.5 A11.5 11.5 0 1 1 7.9 7.9"/><path d="M16 16 L10.6 9.6" stroke-width="3.2"/></svg>';
 function fmtT(s) { s = Math.max(0, Math.ceil(s)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ":" + pad(m) : pad(m)) + ":" + pad(s % 60); }
-/* Räder bauen */
-function baueRad(el, max) {
-  var h = '<div class="pad"></div><div class="pad"></div>';
-  for (var i = 0; i <= max; i++) h += '<div class="num">' + i + '</div>';
-  el.innerHTML = h + '<div class="pad"></div><div class="pad"></div>';
+/* Skala 0–120 Minuten */
+var TK = 14, TMAX = 120;
+(function () {
+  var h = "";
+  for (var i = 0; i <= TMAX; i++) h += '<div class="tk">' + (i % 5 === 0 ? '<b class="num">' + i + '</b>' : '') + '<i></i></div>';
+  $("rin").innerHTML = h;
+})();
+var tks = $("rin").children, rulerRaf = 0;
+function skalaWert() { return Math.max(0, Math.min(TMAX, Math.round($("ruler").scrollLeft / TK))); }
+function skalaMalen(v) {
+  for (var i = 0; i < tks.length; i++) { var on = i <= v; if (tks[i].on !== on) { tks[i].on = on; tks[i].className = on ? "tk on" : "tk"; } }
 }
-function radWert(el) { return Math.round(el.scrollTop / 56); }
-function radSetzen(el, v) { el.scrollTop = v * 56; }
-baueRad($("wh"), 23); baueRad($("wm"), 59); baueRad($("ws"), 59);
-["wh", "wm", "ws"].forEach(function (id) { $(id).addEventListener("scroll", function () { poke(); }, { passive: true }); });
-function radSekunden() { return radWert($("wh")) * 3600 + radWert($("wm")) * 60 + radWert($("ws")); }
+$("ruler").addEventListener("scroll", function () {
+  poke();
+  if (rulerRaf) return;
+  rulerRaf = requestAnimationFrame(function () {
+    rulerRaf = 0; if (tRun || tLeft > 0) return;
+    tWahl = skalaWert(); skalaMalen(tWahl); $("tbig").textContent = fmtT(tWahl * 60);
+  });
+}, { passive: true });
 function tModus() {
   var aktiv = tRun || tLeft > 0;
-  $("tSet").style.display = aktiv ? "none" : "";
-  $("tShow").style.display = aktiv ? "" : "none";
-  $("tGo").textContent = tRun ? "Pause" : tLeft > 0 ? "Weiter" : "Start";
-  $("tGo").className = "go" + (tRun ? " pause" : "");
+  $("sheet").className = "sheet open" + (aktiv ? " running" : "");
+  $("tGo").textContent = tRun ? "Pause" : tLeft > 0 ? "Weiter" : "Timer starten";
+  $("tReset").style.display = aktiv ? "" : "none";
+  if (!aktiv) $("tsub").textContent = "";
 }
 function tDraw() {
   var left = tRun ? (tEnd - Date.now()) / 1000 : tLeft;
-  if (tRun && left <= 0) { tRun = false; tLeft = 0; left = 0; if (!rang) { rang = true; beep(); } tModus(); }
-  $("tbig").textContent = fmtT(left);
-  $("tbar").style.width = (tTotal ? Math.max(0, left / tTotal * 100) : 0) + "%";
+  if (tRun && left <= 0) { tRun = false; tLeft = 0; left = 0; if (!rang) { rang = true; beep(); } if ($("sheet").className.indexOf("open") >= 0) tModus(); }
+  if (tRun || tLeft > 0) $("tbig").textContent = fmtT(left);
   var f = $("fab");
   if (rang) { f.className = "cbtn num done"; f.innerHTML = IC_TIMER + "Fertig!"; }
   else if (tRun) { f.className = "cbtn num run"; f.innerHTML = IC_TIMER + fmtT(left); }
   else if (tLeft > 0) { f.className = "cbtn num run"; f.innerHTML = IC_TIMER + "⏸ " + fmtT(tLeft); }
-  else if (f.className !== "cbtn num idle") { f.className = "cbtn num idle"; f.innerHTML = IC_TIMER; }
-  else if (!f.innerHTML) f.innerHTML = IC_TIMER;
+  else if (f.className !== "cbtn num") { f.className = "cbtn num"; f.innerHTML = IC_TIMER; }
 }
-setInterval(tDraw, 250); tDraw();
+$("fab").className = ""; setInterval(tDraw, 250); tDraw();
 $("fab").addEventListener("click", function () {
   if (rang) { rang = false; tDraw(); return; }
-  $("sheet").className = "sheet open"; poke(); tModus();
-  if (!tRun && !tLeft) {   // letzte Einstellung wie in der Uhr-App
-    var last = +(localStorage.getItem("timer.last") || 300);
-    radSetzen($("wh"), Math.floor(last / 3600)); radSetzen($("wm"), Math.floor(last % 3600 / 60)); radSetzen($("ws"), last % 60);
-  }
+  poke(); tModus();
+  if (!tRun && !tLeft) { $("ruler").scrollLeft = tWahl * TK; skalaMalen(tWahl); $("tbig").textContent = fmtT(tWahl * 60); }
 });
 $("sheet").addEventListener("click", function (e) { if (e.target === this) this.className = "sheet"; });
+function klingelt() { var d = new Date(tEnd); $("tsub").textContent = "Klingelt um " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + " Uhr"; }
 $("tGo").addEventListener("click", function () {
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.resume) actx.resume(); } catch (e) {}
   rang = false;
   if (tRun) { tLeft = (tEnd - Date.now()) / 1000; tRun = false; }
   else if (tLeft > 0) { tEnd = Date.now() + tLeft * 1000; tRun = true; klingelt(); }
   else {
-    var sek = radSekunden(); if (!sek) return;
-    localStorage.setItem("timer.last", sek);
-    tTotal = sek; tEnd = Date.now() + sek * 1000; tRun = true;
-    klingelt();
-    setTimeout(function () { $("sheet").className = "sheet"; }, 600);
+    if (!tWahl) return;
+    localStorage.setItem("timer.min", tWahl);
+    tTotal = tWahl * 60; tEnd = Date.now() + tTotal * 1000; tRun = true; klingelt();
+    setTimeout(function () { $("sheet").className = "sheet"; }, 700);
   }
   tModus(); tDraw();
 });
-function klingelt() { var d = new Date(tEnd); $("tsub").textContent = "Klingelt um " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + " Uhr"; }
 $("tReset").addEventListener("click", function () {
-  if (!tRun && !tLeft) { $("sheet").className = "sheet"; return; }
   tRun = false; tLeft = 0; rang = false; tModus(); tDraw();
+  $("ruler").scrollLeft = tWahl * TK; skalaMalen(tWahl); $("tbig").textContent = fmtT(tWahl * 60);
 });
 
 /* ---------- Musik (Spotify) ---------- */
