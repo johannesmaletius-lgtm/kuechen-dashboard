@@ -584,7 +584,10 @@
   .np-ct button:active { transform: scale(.88); opacity: .7; }
   .np-ct.aus button { color: var(--faint); }
   .cover .spl { width: 42%; height: 42%; }
-  .home-left .wline { margin-top: auto; }
+  /* Uhr und Musik senkrecht mittig in der linken Spalte (Wetter, falls da, bleibt darunter) */
+  .home-left .greet { margin-top: auto; }
+  .home-left .np { margin-bottom: auto; }
+  .home-left .wline { margin-top: 18px; }
   .home-right .news { margin-top: 0; }
   @media (orientation: portrait) and (min-width: 701px) {
     .home { grid-template-rows: auto auto auto auto 1fr; }
