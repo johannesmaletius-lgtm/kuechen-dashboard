@@ -22,5 +22,5 @@ Fürs Dashboard außerdem:
 - Unwetterwarnungen des DWD über [Bright Sky](https://github.com/jdemaeyer/brightsky) (`shared/wetterplus.js`)
 - Regen in den nächsten zwei Stunden, Pollen, UV und Luft über [Open-Meteo](https://github.com/open-meteo/open-meteo)
 - Ruhebildschirm (nach 30 Minuten ohne Berühren, nachts nach 2 Minuten): nur Uhrzeit und Datum, groß und abgedunkelt im Glas-Stil, Idee zum Nachtmodus von [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) (`shared/ruhe.js`, zum Ausprobieren `?ruhe` bzw. `?nacht`)
-- Partikel-Kugel (`shared/kugel.js`): schwarzer Hintergrund mit langsam drehender Punkt-Kugel, im Ruhebildschirm groß
+- Partikel-Kugel (`shared/kugel.js`): schwarzer Hintergrund mit langsam drehender Punkt-Kugel, im Ruhebildschirm groß; zu jeder neuen Minute wirbeln die Punkte auf und formen kurz die Uhrzeit
 - Feiertage in Bayern, berechnet wie in [date-holidays](https://github.com/commenthol/date-holidays) (`shared/feiertage.js`)
