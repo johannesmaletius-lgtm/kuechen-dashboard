@@ -859,6 +859,8 @@ function speichereGaenge(ord) {
 function verbinden() {
   var v = prompt("Einladungslink oder Listen-Code einfügen:");
   if (!v) return;
+  var pv = /privat=([A-Za-z0-9_-]+)/.exec(v);
+  if (pv) { location.href = location.pathname + "?neu=" + Date.now() + "#privat=" + pv[1]; return; }
   var m = /(?:liste=)?([A-Za-z0-9_-]{16,})\s*$/.exec(v.trim());
   if (!m) { toast("Das sieht nicht nach einem Einladungslink aus"); return; }
   location.href = location.pathname + "?liste=" + m[1];
