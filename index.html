@@ -525,6 +525,43 @@
     .wtop .t { font-size: 80px; } .wtop .ico { font-size: 64px; }
     .cover { width: 200px; height: 200px; }
   }
+
+  /* ---------- Alle Karten wie Apple-Widgets ----------
+     gleiche Ecken und Innenabstände, Kopfzeile mit Symbol und Titel in der Farbe des Widgets
+     (normale Schreibweise statt Großbuchstaben), darunter groß der wichtigste Wert.
+     Übersicht: gleich hohe Reihen, Musik ist ein „mittleres“ Widget (doppelt so breit, gleich hoch). */
+  .panel, .zk, .bcol, .hours, .day { border-radius: 26px; padding: 16px 18px; }
+  .panel, .zk { display: flex; flex-direction: column; }
+  .panel h3, .zk h3 { height: auto; margin-bottom: 8px; font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--tint, var(--ink)); }
+  .panel h3 i, .zk h3 i { font-size: 16px; filter: none; }
+  .panel h3 .more { color: var(--soft); }
+  .home-right > :nth-child(1), .home-right > :nth-child(2) { --tint: #ffc36b; }
+  .home-right > :nth-child(3) { --tint: #8fe3b0; }
+  .home-right > :nth-child(4) { --tint: #ff9f7a; }
+  .mcard { --tint: #ff6b8a; }
+  .news { --tint: #7cb4ff; }
+  /* wichtigster Wert unten im Widget, wie bei Apple */
+  .zk > div:last-child, .home-right > .panel:not(.mcard) > div:last-child:not(.chips) { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+  .home-right > .panel > .chips { flex: 1; min-height: 0; display: flex; flex-direction: row; flex-wrap: wrap; align-content: flex-end; align-items: flex-end; justify-content: flex-start; }
+  .home-right > .panel > .chips > .empty { flex: 1 1 100%; }
+  .zk .empty, .panel .empty { color: var(--soft); font-size: 16px; line-height: 1.3; }
+  .home-right { grid-template-rows: repeat(3, minmax(0, 1fr)); }
+  /* Abfahrten, Wetter: gleiche Widget-Kopfzeile */
+  .bhead .stop { font-size: 17px; }
+  .bhead .stop small { font-size: 13px; color: var(--soft); }
+  .day { border-radius: 22px; }
+  .kicker { letter-spacing: 0; text-transform: none; font-size: 15px; color: var(--soft); font-weight: 600; }
+  @media (max-width: 700px), (max-height: 520px) {
+    .home-right { grid-template-rows: auto; }
+  }
+  @media (max-width: 700px) {
+    .panel, .zk { border-radius: 22px; padding: 14px 15px; }
+    .panel h3, .zk h3 { font-size: 14px; letter-spacing: 0; margin-bottom: 6px; }
+    .home-right > .zk, .home-right > .panel:not(.span2) { min-height: 150px; }
+    .bcol { border-radius: 22px; }
+    .days { border-radius: 22px; }
+    .day { border-radius: 0; }
+  }
 </style>
 </head>
 <body>
