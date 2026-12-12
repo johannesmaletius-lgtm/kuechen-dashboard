@@ -277,9 +277,65 @@
   .kat-tabs button img.fe, .chips button img.fe { margin-right: 2px; }
   .sc-ph img.fe { width: 40px; height: 40px; }
   .rz-card .e img.fe { width: 52px; height: 52px; }
+
+  /* ---------- Glas-Stil wie das Küchen-Dashboard (Idee: Hemma) ----------
+     weiche, unscharfe Lichtszene im Hintergrund (Fensterlicht, Pflanze, Holz, je nach Tageszeit),
+     Milchglas für Leisten und Blätter, offene Artikel als helle Karten */
+  :root { --licht: #ffe2b8; --gruen: #6f9a6a; --holz: #c27a4a; --sky1: #1d2540; --sky2: #3b3357; --sky3: #6b4a5e; }
+  html { background: var(--sky3); }
+  body::before { background: linear-gradient(160deg, var(--sky1) 0%, var(--sky2) 55%, var(--sky3) 100%); }
+  .scene { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .scene i { position: absolute; display: block; border-radius: 50%; }
+  .scene .s1 { width: 120vmax; height: 120vmax; right: -50vmax; top: -55vmax; opacity: .5; background: radial-gradient(closest-side, var(--licht), transparent); animation: schweben 38s ease-in-out infinite alternate; }
+  .scene .s2 { width: 90vmax; height: 100vmax; left: -45vmax; bottom: -40vmax; opacity: .42; background: radial-gradient(closest-side, var(--gruen), transparent); animation: schweben 46s ease-in-out infinite alternate-reverse; }
+  .scene .s3 { width: 90vmax; height: 70vmax; right: -35vmax; bottom: -30vmax; opacity: .5; background: radial-gradient(closest-side, var(--holz), transparent); animation: schweben 52s ease-in-out infinite alternate; }
+  .scene .beam { top: -30vmax; right: -30vmax; width: 130vmax; height: 130vmax; border-radius: 0; opacity: .14; transform: rotate(-28deg);
+    background: repeating-linear-gradient(90deg, transparent 0 12vmax, rgba(255,240,215,.9) 15vmax 21vmax, transparent 25vmax 30vmax);
+    -webkit-mask-image: radial-gradient(closest-side, #000, transparent); mask-image: radial-gradient(closest-side, #000, transparent); }
+  html.nacht-glas .scene .beam { display: none; }
+  @keyframes schweben { to { transform: translate(5vmax, 4vmax) scale(1.08); } }
+  h1 { text-shadow: 0 2px 18px rgba(10,8,20,.22); }
+  .kicker { letter-spacing: 0; text-transform: none; font-size: 15px; color: var(--soft); }
+
+  /* Glas für Knöpfe, Umschalter, Hinweise */
+  .pill, .round, .gsw2, .note, .gang .c, .sugg button, .row input, .row .kat {
+    background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.08));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 0 0 1px rgba(255,255,255,.1); }
+  .pill, .round, .gsw2, .note { -webkit-backdrop-filter: blur(22px) saturate(165%); backdrop-filter: blur(22px) saturate(165%); }
+  .gsw2 button.on { background: rgba(20,14,26,.34); color: #ffc36b; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+  .gsw2 button.on .z { background: rgba(255,195,107,.2); }
+  .note button { background: rgba(255,255,255,.92); }
+
+  /* offene Artikel: helle Karten wie die weißen Kacheln bei Hemma */
+  .tile { background: rgba(255,255,255,.9); color: #1d1b22;
+    box-shadow: inset 0 1px 0 #fff, 0 12px 26px -12px rgba(10,8,20,.45), 0 2px 6px rgba(10,8,20,.12); }
+  .tile .e { filter: drop-shadow(0 5px 6px rgba(30,20,40,.18)); }
+  .tile .n { text-shadow: none; }
+  .tile .s { background: rgba(28,27,34,.07); color: #6b6670; }
+  .tile .wer { background: linear-gradient(160deg, #ff8f70, #e44f6c); color: #fff; box-shadow: 0 2px 6px rgba(226,74,108,.4); }
+  .tile .neu { background: #ff8f70; box-shadow: 0 0 0 3px rgba(255,143,112,.25); }
+  .tile.recent { background: linear-gradient(180deg, rgba(255,255,255,.15), rgba(255,255,255,.06)); color: var(--soft);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.25), inset 0 0 0 1px rgba(255,255,255,.08); }
+  .tile.recent .s { background: rgba(255,255,255,.1); color: var(--soft); }
+
+  /* schwebende Eingabe-Leiste aus hellem Glas */
+  .bar { background: rgba(255,255,255,.14); -webkit-backdrop-filter: blur(26px) saturate(175%); backdrop-filter: blur(26px) saturate(175%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.32), inset 0 0 0 1px rgba(255,255,255,.12), 0 18px 40px rgba(8,6,24,.35); }
+  .row input:focus { background: rgba(255,255,255,.22); }
+
+  /* Blätter und Katalog aus Milchglas */
+  .box { background: rgba(40,34,62,.62); -webkit-backdrop-filter: blur(34px) saturate(170%); backdrop-filter: blur(34px) saturate(170%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.08), 0 -20px 50px rgba(0,0,0,.35); }
+  .kat-ov { background: rgba(26,22,44,.55); -webkit-backdrop-filter: blur(34px) saturate(170%); backdrop-filter: blur(34px) saturate(170%); }
+  .kat-top { background: transparent; border-bottom-color: rgba(255,255,255,.08); }
+  .kat-body .tile { background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.06)); color: var(--ink);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.07); }
+  .kat-body .tile.drauf { background: rgba(255,255,255,.9); color: #1d1b22; box-shadow: 0 8px 18px -8px rgba(10,8,20,.5); }
+  .kat-body .tile.drauf .n { text-shadow: none; }
 </style>
 </head>
 <body>
+<div class="scene" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="beam"></i></div>
 <header>
   <div><div class="kicker" id="kicker">Gemeinsam</div><h1>Einkauf</h1></div>
   <div class="hbtns"><button class="pill" id="rez">🍳 Rezepte</button><button class="round" id="menuBtn" aria-label="Menü"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></div>
@@ -338,6 +394,22 @@
 
 <div class="toast" id="toast"></div>
 
+<script>
+/* Himmel und Lichtszene je nach Tageszeit, wie auf dem Küchen-Dashboard */
+(function () {
+  function himmel() {
+    var h = new Date().getHours(), c, l;
+    if (h >= 5 && h < 9)        { c = ["#2b2f55", "#7a5873", "#e39a7c"]; l = ["#ffcf9e", "#5f8a66", "#d0805a"]; }
+    else if (h >= 9 && h < 16)  { c = ["#22476e", "#3e6f95", "#8fb3c9"]; l = ["#fff1d6", "#78a874", "#c99062"]; }
+    else if (h >= 16 && h < 20) { c = ["#2a2650", "#6a4470", "#d9826a"]; l = ["#ffb98a", "#5d7f5c", "#c4674a"]; }
+    else                        { c = ["#0f1222", "#1d2140", "#33304f"]; l = ["#6a5f9a", "#2f4a44", "#5a3a3a"]; }
+    var r = document.documentElement.style, n = ["--sky1", "--sky2", "--sky3", "--licht", "--gruen", "--holz"], v = c.concat(l);
+    for (var i = 0; i < n.length; i++) r.setProperty(n[i], v[i]);
+    document.documentElement.classList.toggle("nacht-glas", h >= 20 || h < 5);
+  }
+  himmel(); setInterval(himmel, 60000);
+})();
+</script>
 <script src="../config.js"></script>
 <script src="../shared/katalog.js"></script>
 <script src="../shared/einkauf.js"></script>
