@@ -562,6 +562,43 @@
     .days { border-radius: 22px; }
     .day { border-radius: 0; }
   }
+
+  /* ---------- Musik unter der Uhr: wie der Player im Sperrbildschirm ---------- */
+  .np { margin-top: 22px; padding: 16px 18px 12px; border-radius: 26px; cursor: pointer; }
+  .np-top { display: flex; align-items: center; gap: 14px; }
+  .np-art { width: 58px; height: 58px; flex: none; border-radius: 12px; background: rgba(255,255,255,.12) center / cover no-repeat;
+    box-shadow: 0 6px 18px rgba(10,8,20,.28); display: flex; align-items: center; justify-content: center; }
+  .np-art .spl { width: 34px; height: 34px; }
+  .np-x { flex: 1; min-width: 0; }
+  .np-t { font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .np-a { font-size: 15px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .np-src .spl { width: 22px; height: 22px; display: block; opacity: .95; }
+  .np-bar { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 12px; font-weight: 600; color: var(--faint); }
+  .np-bar span { flex: none; min-width: 36px; } .np-bar span:last-child { text-align: right; }
+  .np-tr { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.2); overflow: hidden; }
+  .np-tr i { display: block; height: 100%; border-radius: 3px; background: rgba(255,255,255,.85); }
+  .np-ct { display: flex; justify-content: center; align-items: center; gap: 44px; margin-top: 6px; }
+  .np-ct button { background: none; border: 0; padding: 6px; color: var(--ink); display: flex; align-items: center; justify-content: center; }
+  .np-ct button svg { fill: currentColor; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; width: 34px; height: 22px; }
+  .np-ct button.pp svg { width: 26px; height: 30px; }
+  .np-ct button:active { transform: scale(.88); opacity: .7; }
+  .np-ct.aus button { color: var(--faint); }
+  .cover .spl { width: 42%; height: 42%; }
+  .home-left .wline { margin-top: auto; }
+  .home-right .news { margin-top: 0; }
+  @media (orientation: portrait) and (min-width: 701px) {
+    .home { grid-template-rows: auto auto auto auto 1fr; }
+    .np { grid-column: 1 / -1; grid-row: 4; margin-top: 22px; }
+    .home-right { grid-row: 5; margin-top: var(--gap); }
+    .home-right .news { grid-row: auto; margin-top: 0; }
+  }
+  @media (max-width: 700px) {
+    .np { margin-top: 16px; padding: 14px 15px 10px; border-radius: 22px; }
+    .np-art { width: 50px; height: 50px; }
+    .np-t { font-size: 16px; } .np-a { font-size: 14px; }
+    .np-ct { gap: 36px; }
+    .home-left .wline { margin-top: 12px; }
+  }
 </style>
 </head>
 <body>
@@ -576,16 +613,16 @@
           <div class="greet" id="greet">Hallo</div>
           <div class="clock num" id="clock">--:--</div>
           <div class="today" id="today"></div>
+          <div class="panel np" id="homeMusic"></div>
           <div class="wwarn" id="homeWarn"></div>
           <div class="wline" id="wline"></div>
-          <div class="panel news"><h3><i>📰</i>Tagesschau</h3><div id="homeNews"><div class="empty">Lade …</div></div></div>
         </div>
         <div class="home-right">
           <div class="zk"><h3><i>🚌</i>Hauptbahnhof</h3><div id="toHbf"><div class="empty">Lade …</div></div></div>
           <div class="zk"><h3><i>🎓</i>Uni</h3><div id="toUni"><div class="empty">Lade …</div></div></div>
           <div class="panel"><h3><i>🛒</i><span id="homeShopTitle">Einkauf</span></h3><div class="chips" id="homeShop"></div></div>
           <div class="panel"><h3><i>🗑️</i>Müll</h3><div class="muell" id="homeMuell"></div></div>
-          <div class="panel mcard span2"><h3><i>🎵</i>Musik</h3><div id="homeMusic"></div></div>
+          <div class="panel news span2"><h3><i>📰</i>Tagesschau</h3><div id="homeNews"><div class="empty">Lade …</div></div></div>
         </div>
       </div>
     </section>
@@ -713,7 +750,7 @@ function tick() {
 tick(); setInterval(tick, 1000);
 
 /* ---------- Slider ---------- */
-var NAMES = ["Übersicht", "Busse", "Wetter", "Einkauf", "Musik"], ICONS = ["🏠", "🚌", "⛅", "🛒", "🎧"];
+var NAMES = ["Übersicht", "Busse", "Wetter", "Einkauf", "Musik"], ICONS = ["🏠", "🚌", "⛅", "🛒", "🎵"];
 var cur = 0, track = $("track"), lastTouch = Date.now();
 NAMES.forEach(function (n, i) {
   var b = document.createElement("button"); b.innerHTML = '<span class="di">' + ICONS[i] + '</span><span class="dl">' + n + '</span>'; b.setAttribute("aria-label", n);
@@ -1143,18 +1180,34 @@ var sp = null, spAt = 0, spNote = "", spDevs = null;
 function mmss(ms) { var s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ":" + pad(s % 60); }
 function spItem() { return sp && sp.item ? sp.item : null; }
 function spCover(it) { var im = it && ((it.album && it.album.images) || it.images || (it.show && it.show.images)); return im && im.length ? im[0].url : ""; }
+/* Spotify-Zeichen und Symbole wie im Sperrbildschirm-Player */
+var SP = '<svg class="spl" viewBox="0 0 24 24" aria-label="Spotify"><circle cx="12" cy="12" r="12" fill="#1ed760"/><path d="M6.3 9.2c3.9-1.2 8.2-.8 11.6 1.2M6.9 12.4c3.2-.9 6.7-.6 9.5 1M7.5 15.4c2.5-.7 5.1-.5 7.3.8" fill="none" stroke="#121212" stroke-width="1.75" stroke-linecap="round"/></svg>';
+var IC = {
+  prev: '<svg viewBox="0 0 34 20"><path d="M16 3v14L4.5 10zM30 3v14L18.5 10z"/></svg>',
+  next: '<svg viewBox="0 0 34 20"><path d="M4 3v14l11.5-7zM18 3v14l11.5-7z"/></svg>',
+  play: '<svg viewBox="0 0 20 22"><path d="M4 2.5v17l14-8.5z"/></svg>',
+  pause: '<svg viewBox="0 0 20 22"><rect x="3" y="2.5" width="5" height="17" rx="1.2"/><rect x="12" y="2.5" width="5" height="17" rx="1.2"/></svg>'
+};
+function npHtml(o) {
+  var pct = o.dur ? Math.min(100, o.prog / o.dur * 100) : 0;
+  return '<div class="np-top"><div class="np-art"' + (o.cover ? ' style="background-image:url(' + o.cover + ')"' : '') + '>' + (o.cover ? '' : SP) + '</div>' +
+    '<div class="np-x"><div class="np-t">' + o.t + '</div><div class="np-a">' + o.a + '</div></div><div class="np-src">' + SP + '</div></div>' +
+    '<div class="np-bar num"><span>' + (o.dur ? mmss(o.prog) : '–:––') + '</span><div class="np-tr"><i style="width:' + pct + '%"></i></div><span>' + (o.dur ? '−' + mmss(o.dur - o.prog) : '–:––') + '</span></div>' +
+    '<div class="np-ct' + (o.aus ? ' aus' : '') + '"><button' + (o.aus ? '' : ' data-sp="prev"') + ' aria-label="Zurück">' + IC.prev + '</button>' +
+    '<button class="pp"' + (o.aus ? '' : ' data-sp="pp"') + ' aria-label="Abspielen">' + (o.playing ? IC.pause : IC.play) + '</button>' +
+    '<button' + (o.aus ? '' : ' data-sp="next"') + ' aria-label="Weiter">' + IC.next + '</button></div>';
+}
 function hmLeer() {
-  $("homeMusic").innerHTML = '<div class="hm"><div class="c">🎧</div><div class="x"><div class="ti">Gerade läuft nichts</div><div class="ar">' +
-    (Spotify.angemeldet() ? "Spotify ist verbunden" : "Spotify noch nicht verbunden") + '</div><button class="go">Musik öffnen</button></div></div>';
+  $("homeMusic").innerHTML = npHtml({ t: "Gerade läuft nichts", a: Spotify.angemeldet() ? "Spotify · tippen zum Öffnen" : "Spotify noch nicht verbunden", aus: true });
 }
 function renderMusik() {
   var el = $("music"), hm = $("homeMusic");
   if (!Spotify.konfiguriert()) {
-    el.innerHTML = '<div class="cover">🎧</div><div class="minfo"><div class="t">Spotify steuern</div><div class="a">Sobald die Spotify-Verbindung eingerichtet ist, siehst und steuerst du hier, was läuft. Bis dahin öffnen die Knöpfe unten die Apps.</div></div>';
+    el.innerHTML = '<div class="cover">' + SP + '</div><div class="minfo"><div class="t">Spotify steuern</div><div class="a">Sobald die Spotify-Verbindung eingerichtet ist, siehst und steuerst du hier, was läuft. Bis dahin öffnen die Knöpfe unten die Apps.</div></div>';
     hmLeer(); return;
   }
   if (!Spotify.angemeldet()) {
-    el.innerHTML = '<div class="cover">🎧</div><div class="minfo"><div class="t">Mit Spotify verbinden</div><div class="a">Einmal anmelden, danach bleibt das iPad verbunden.</div>' +
+    el.innerHTML = '<div class="cover">' + SP + '</div><div class="minfo"><div class="t">Mit Spotify verbinden</div><div class="a">Einmal anmelden, danach bleibt das iPad verbunden.</div>' +
       '<div class="ctrl"><button class="pp" style="width:auto;padding:0 28px;border-radius:999px;font-size:20px;font-weight:700" id="spLogin">Verbinden</button></div></div>';
     $("spLogin").onclick = function () { Spotify.login(); };
     hmLeer(); return;
@@ -1163,7 +1216,7 @@ function renderMusik() {
   var prog = sp ? sp.progress_ms + (playing ? Date.now() - spAt : 0) : 0, dur = it ? it.duration_ms : 0;
   var artist = it ? (it.artists ? it.artists.map(function (a) { return a.name; }).join(", ") : (it.show ? it.show.name : "")) : "";
   var dev = sp && sp.device ? sp.device : null;
-  el.innerHTML = '<div class="cover" style="' + (spCover(it) ? 'background-image:url(' + spCover(it) + ');font-size:0' : '') + '">🎧</div><div class="minfo">' +
+  el.innerHTML = '<div class="cover" style="' + (spCover(it) ? 'background-image:url(' + spCover(it) + ');font-size:0' : '') + '">' + (spCover(it) ? '' : SP) + '</div><div class="minfo">' +
     '<div class="t">' + (it ? esc(it.name) : "Gerade läuft nichts") + '</div><div class="a">' + (it ? esc(artist) : "Wähle unten ein Gerät, um weiterzuhören.") + '</div>' +
     (it ? '<div class="mbar"><i style="width:' + (dur ? Math.min(100, prog / dur * 100) : 0) + '%"></i></div><div class="mtime num"><span>' + mmss(prog) + '</span><span>' + mmss(dur) + '</span></div>' : '') +
     '<div class="ctrl"><button data-sp="prev">⏮</button><button class="pp" data-sp="pp">' + (playing ? "❚❚" : "▶") + '</button><button data-sp="next">⏭</button>' +
@@ -1173,9 +1226,7 @@ function renderMusik() {
     (spDevs ? spDevs.map(function (d) { return '<button data-dev="' + esc(d.id) + '" class="' + (d.is_active ? "on" : "") + '">' + esc(d.name) + '</button>'; }).join("") : '') + '</div>' +
     '<div class="mnote">' + esc(spNote) + '</div></div>';
   if (it) {
-    hm.innerHTML = '<div class="hm"><div class="c" style="background-image:url(' + spCover(it) + ')"></div><div class="x"><div class="ti">' + esc(it.name) + '</div><div class="ar">' + esc(artist) +
-      (dev ? ' · ' + esc(dev.name) : '') + '</div><div class="bar"><i style="width:' + (dur ? Math.min(100, prog / dur * 100) : 0) + '%"></i></div>' +
-      '<div class="ct"><button data-sp="prev">⏮</button><button class="pp" data-sp="pp">' + (playing ? "❚❚" : "▶") + '</button><button data-sp="next">⏭</button></div></div></div>';
+    hm.innerHTML = npHtml({ cover: spCover(it), t: esc(it.name), a: esc(artist) + (dev ? ' · ' + esc(dev.name) : ''), prog: prog, dur: dur, playing: playing });
   } else hmLeer();
 }
 function spFehler(e) {
@@ -1210,7 +1261,7 @@ $("homeMusic").addEventListener("click", function (e) {
 hmLeer();
 Spotify.ready().then(pollMusik);
 setInterval(function () { if (cur === 0 || cur === 4) pollMusik(); }, 5000);
-setInterval(function () { if (sp && sp.is_playing && cur === 4) renderMusik(); }, 1000);
+setInterval(function () { if (sp && sp.is_playing && (cur === 4 || cur === 0)) renderMusik(); }, 1000);
 
 /* Nachts einmal neu laden, damit das alte iPad frisch bleibt */
 setInterval(function () { var d = new Date(); if (d.getHours() === 3 && d.getMinutes() === 30) location.reload(); }, 60000);
