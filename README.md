@@ -16,7 +16,7 @@ Strichcode-Scanner in der Handy-App (`einkauf/scanner.js`), wie bei Bring:
 Aussehen der Handy-App:
 - 3D-Emojis aus [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) von Microsoft (MIT, über [@lobehub/fluent-emoji-3d](https://github.com/lobehub/fluent-emoji)), liegen in `einkauf/emoji/`, werden von `einkauf/emoji3d.js` automatisch statt der System-Emojis gezeigt
 - Symbole in den Knöpfen aus [Lucide](https://lucide.dev) (ISC)
-- App-Icon und Startbildschirme (`einkauf/start/`) aus den Fluent-3D-Emojis zusammengesetzt
+- App-Icon und Startbildschirme (`einkauf/start/`) aus den Fluent-3D-Emojis auf einer Glasfläche im Glas-Stil zusammengesetzt
 
 Fürs Dashboard außerdem:
 - Unwetterwarnungen des DWD über [Bright Sky](https://github.com/jdemaeyer/brightsky) (`shared/wetterplus.js`)
