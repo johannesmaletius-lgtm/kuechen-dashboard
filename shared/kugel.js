@@ -63,7 +63,7 @@
     if (text === zielText) return; zielText = text;
     var fs = 180; oc.width = 760; oc.height = 240;
     ox.clearRect(0, 0, oc.width, oc.height);
-    ox.font = "700 " + fs + 'px ui-rounded,"SF Pro Rounded",-apple-system,"Helvetica Neue",Arial,sans-serif';
+    ox.font = SCHRIFT.replace("FS", fs);
     ox.textAlign = "center"; ox.textBaseline = "middle"; ox.fillStyle = "#fff";
     ox.fillText(text, oc.width / 2, oc.height / 2);
     tBreite = ox.measureText(text).width; tHoehe = fs * 0.75;
@@ -77,6 +77,7 @@
       T[k * 2] = pts[q] + (Math.random() - .5) * 1.6; T[k * 2 + 1] = pts[q + 1] + (Math.random() - .5) * 1.6;
     }
   }
+  var SCHRIFT = '700 FSpx ui-rounded,"SF Pro Rounded",-apple-system,"Helvetica Neue",Arial,sans-serif';
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function glatt(x) { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }
 
@@ -108,10 +109,11 @@
     var wirbel = Math.sin(Math.PI * mix);       // mitten im Übergang am stärksten durcheinander
 
     var nacht = imRuhe && document.querySelector(".ruhe.nacht");
+    var voll = glatt((mix - 0.72) / 0.28);      // zum Schluss wird die Uhrzeit voll weiß, die Punkte gehen darin auf
     var m = Math.min(W, H);
-    var R = (imRuhe ? 0.36 : 0.33) * m;
+    var R = (imRuhe ? 0.29 : 0.33) * m;
     var hell = imRuhe ? (nacht ? 0.5 : 1) : 0.6;
-    var cx = W / 2, cy = H * (imRuhe ? 0.46 : 0.5);
+    var cx = W / 2, cy = H * (imRuhe ? 0.44 : 0.5);
     winkel += dt * 0.00006;
     var cw = Math.cos(winkel), sw = Math.sin(winkel), tz = sek * 0.6;
     var sc = Math.min(0.8 * W / tBreite, 0.42 * H / tHoehe), wr = 0.42 * Math.max(W, H);
@@ -132,7 +134,7 @@
         var c3 = i * 3, w = C[c3 + 1] + sek * C[c3 + 2] * 0.5, rw = C[c3] * wr * wirbel * 0.6;
         px = px + (dx - px) * mix + Math.cos(w) * rw;
         py = py + (dy - py) * mix + Math.sin(w) * rw * 0.7;
-        a = a + (da - a) * mix;
+        a = (a + (da - a) * mix) * (1 - voll);
       }
       var kb = Math.min(B - 1, (a * B) | 0); if (kb < 0) kb = 0;
       var n = bn[kb]++;
@@ -145,6 +147,13 @@
       for (var j = 0, c = bn[b]; j < c; j++) ctx.fillRect(X[j], Y[j], S[j], S[j]);
     }
     ctx.globalAlpha = 1;
+    if (voll > 0) {
+      ctx.globalAlpha = voll * (nacht ? 0.55 : 0.95);
+      ctx.font = SCHRIFT.replace("FS", (180 * sc).toFixed(1));
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#fff";
+      ctx.fillText(zielText, cx, cy);
+      ctx.globalAlpha = 1;
+    }
   }
   groesse();
   requestAnimationFrame(bild);
