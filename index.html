@@ -698,6 +698,7 @@
 </div>
 
 <script src="config.js"></script>
+<script src="shared/privat.js"></script>
 <script src="shared/katalog.js"></script>
 <script src="shared/einkauf.js"></script>
 <script src="shared/kleidung.js"></script>
@@ -711,11 +712,8 @@
 <script>
 /* ===================== EINSTELLUNGEN ===================== */
 var LAT = 49.0134, LON = 12.1016;
-var STOPS = [
-  { id: "HALTESTELLE_1", name: "Haltestelle 1", kurz: "Haltestelle 1", line: "3", color: "#ffb86b" },
-  { id: "HALTESTELLE_2", name: "Haltestelle 2", kurz: "Haltestelle 2", line: "7", color: "#c4a8ff" },
-  { id: "HALTESTELLE_3", name: "Haltestelle 3", kurz: "Haltestelle 3", line: "6", color: "#7fe0d0" }
-];
+/* Haltestellen und weitere Wetter-Orte: privat, siehe shared/privat.js */
+var STOPS = PRIVAT.haltestellen;
 var BACK_HOME_S = 180;        // nach so viel Ruhe zurück zur Übersicht
 /* ========================================================= */
 
@@ -819,10 +817,8 @@ function zeigeTemp(t, k) {
   $("wline").innerHTML = '<div class="temp"><span class="num">' + t + '</span><span class="deg">' + Kleidung.svg(k.outfit, k.schirm || regen) + fx + '</span></div>';
 }
 var ORTE = [
-  { id: "rgb", name: "Regensburg", lat: LAT, lon: LON },
-  { id: "alt", name: "Ort 2", lat: 0, lon: 0 },
-  { id: "ke", name: "Ort 3", lat: 0, lon: 0 }
-];
+  { id: "rgb", name: "Regensburg", lat: LAT, lon: LON }
+].concat(PRIVAT.orte);
 var wOrt = localStorage.getItem("wetter.ort") || "rgb";
 function ortVon(id) { return ORTE.filter(function (o) { return o.id === id; })[0] || ORTE[0]; }
 function renderOrte() {

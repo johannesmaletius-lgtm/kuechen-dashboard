@@ -1,4 +1,4 @@
-/* Listen-Auswahl (WG / Paar 1 / Paar 2) und
+/* Listen-Auswahl (WG / Paar 1 / Paar 2, Namen aus shared/privat.js) und
    Nachfragen aus dem Supermarkt an die Küche. */
 var GruppenUI = (function () {
   var css = '' +

@@ -1,4 +1,4 @@
-/* Müllkalender unsere Straße (Bezirke entfernt).
+/* Müllkalender für unsere Straße.
    Termine 2026 aus dem Abfallkalender der Stadt. Danach wird der Rhythmus
    (Papier alle 4 Wochen montags, Gelber Sack alle 2 Wochen mittwochs) fortgeschrieben;
    fällt ein Feiertag in dieselbe Woche vor/auf den Abholtag, rutscht der Termin einen Tag nach hinten.

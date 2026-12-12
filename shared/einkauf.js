@@ -3,14 +3,16 @@
    - Sonst läuft alles lokal auf diesem Gerät.
    - Jede Änderung wirkt sofort auf dem Bildschirm und landet in einer Warteschlange.
      Ohne Netz (Funkloch im Supermarkt) wartet sie dort und wird später nachgeschickt.
-   Drei Listen (gruppe): wg, nm (Paar 1), ja (Paar 2).
+   Drei Listen (gruppe): wg, nm (Paar 1), ja (Paar 2). Namen kommen aus shared/privat.js (nicht im Code).
    Artikel: { id, name, spec, status: "needed"|"recent", vielleicht, gruppe, updated_at, von, anzahl } */
+function paarName(i) { return (PRIVAT.paare[i] || []).join(" & ") || "Paar " + (i + 1); }
+function paarKurz(i) { return (PRIVAT.paare[i] || []).map(function (n) { return String(n).charAt(0); }).join(" & ") || "P" + (i + 1); }
 var GRUPPEN = [
   { id: "wg", name: "WG", kurz: "WG" },
-  { id: "nm", name: "Paar 1", kurz: "N & M" },
-  { id: "ja", name: "Paar 2", kurz: "J & A" }
+  { id: "nm", name: paarName(0), kurz: paarKurz(0) },
+  { id: "ja", name: paarName(1), kurz: paarKurz(1) }
 ];
-var PERSONEN = ["Person 1", "Person 2", "Person 3", "Person 4"];
+var PERSONEN = PRIVAT.personen;
 
 var Einkauf = (function () {
   var cfg = window.EINKAUF_CONFIG || {};
