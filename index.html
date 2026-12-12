@@ -586,17 +586,18 @@
   .cover .spl { width: 42%; height: 42%; }
   /* Uhr und Musik senkrecht mittig in der linken Spalte (Wetter, falls da, bleibt darunter) */
   .home-left .greet { margin-top: auto; }
-  .home-left .np { margin-bottom: auto; }
-  .home-left .wline { margin-top: 18px; }
+  .home-left .wline { margin-top: 18px; margin-bottom: auto; }
+  /* Musik unten, genauso hoch und auf gleicher Höhe wie die Tagesschau rechts */
+  .home-left .np { flex: none; margin-top: var(--gap); height: calc((100% - 2 * var(--gap)) / 3); display: flex; flex-direction: column; justify-content: space-between; }
   .home-right .news { margin-top: 0; }
   @media (orientation: portrait) and (min-width: 701px) {
     .home { grid-template-rows: auto auto auto auto 1fr; }
-    .np { grid-column: 1 / -1; grid-row: 4; margin-top: 22px; }
+    .home-left .np { grid-column: 1 / -1; grid-row: 4; margin-top: 22px; height: auto; }
     .home-right { grid-row: 5; margin-top: var(--gap); }
     .home-right .news { grid-row: auto; margin-top: 0; }
   }
   @media (max-width: 700px) {
-    .np { margin-top: 16px; padding: 14px 15px 10px; border-radius: 22px; }
+    .np, .home-left .np { margin-top: 16px; padding: 14px 15px 10px; border-radius: 22px; height: auto; }
     .np-art { width: 50px; height: 50px; }
     .np-t { font-size: 16px; } .np-a { font-size: 14px; }
     .np-ct { gap: 36px; }
@@ -616,9 +617,9 @@
           <div class="greet" id="greet">Hallo</div>
           <div class="clock num" id="clock">--:--</div>
           <div class="today" id="today"></div>
-          <div class="panel np" id="homeMusic"></div>
           <div class="wwarn" id="homeWarn"></div>
           <div class="wline" id="wline"></div>
+          <div class="panel np" id="homeMusic"></div>
         </div>
         <div class="home-right">
           <div class="zk"><h3><i>🚌</i>Hauptbahnhof</h3><div id="toHbf"><div class="empty">Lade …</div></div></div>

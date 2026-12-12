@@ -21,5 +21,5 @@ Aussehen der Handy-App:
 Fürs Dashboard außerdem:
 - Unwetterwarnungen des DWD über [Bright Sky](https://github.com/jdemaeyer/brightsky) (`shared/wetterplus.js`)
 - Regen in den nächsten zwei Stunden, Pollen, UV und Luft über [Open-Meteo](https://github.com/open-meteo/open-meteo)
-- Ruhebildschirm (nach 30 Minuten ohne Berühren, nachts nach 2 Minuten): Glühwürmchen-Uhr im Stil „Firefly Pointillism“ aus [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar), Idee zum Nachtmodus von [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) (`shared/ruhe.js`, zum Ausprobieren `?ruhe` bzw. `?nacht`)
+- Ruhebildschirm (nach 30 Minuten ohne Berühren, nachts nach 2 Minuten): nur Uhrzeit und Datum, groß und abgedunkelt im Glas-Stil, Idee zum Nachtmodus von [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) (`shared/ruhe.js`, zum Ausprobieren `?ruhe` bzw. `?nacht`)
 - Feiertage in Bayern, berechnet wie in [date-holidays](https://github.com/commenthol/date-holidays) (`shared/feiertage.js`)
