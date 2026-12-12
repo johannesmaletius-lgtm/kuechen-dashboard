@@ -2,7 +2,7 @@
    Die Punkte schweben ganz leicht durcheinander, sonst bleibt alles ruhig.
    Normal: Hintergrund schwarz, die Kugel läuft ruhig und gedimmt hinter den Karten.
    Ruhebildschirm (shared/ruhe.js): die Kugel ist groß und hell; jede Minute ist sie 55 s Kugel,
-   dann wirbeln die Punkte für 5 s zur Uhrzeit (genau zum Minutenwechsel) und zurück. Das Datum steht klein unten.
+   dann wirbeln die Punkte für 5 s zur Uhrzeit (genau zum Minutenwechsel) und zurück. Ohne Datum.
    Zum Ausprobieren: ?ruhe bzw. ?nacht. */
 (function () {
   var st = document.createElement("style");
@@ -13,7 +13,7 @@
     '.ruhe .rb{position:relative;z-index:1;margin-bottom:6vh}' +
     '.ruhe .rz{display:none}' +
     '.ruhe.on{align-items:flex-end}' +
-    '.ruhe .rd{font-size:min(2.6vw,4vh)}' +
+    '.ruhe .rd{display:none}' +
     '@media (max-width:700px){body::before{background:#000 !important}}';
   document.head.appendChild(st);
 
@@ -113,7 +113,7 @@
     var m = Math.min(W, H);
     var R = (imRuhe ? 0.29 : 0.33) * m;
     var hell = imRuhe ? (nacht ? 0.5 : 1) : 0.6;
-    var cx = W / 2, cy = H * (imRuhe ? 0.44 : 0.5);
+    var cx = W / 2, cy = H / 2;
     winkel += dt * 0.00006;
     var cw = Math.cos(winkel), sw = Math.sin(winkel), tz = sek * 0.6;
     var sc = Math.min(0.8 * W / tBreite, 0.42 * H / tHoehe), wr = 0.42 * Math.max(W, H);
