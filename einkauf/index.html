@@ -7,10 +7,20 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Einkauf">
-<meta name="theme-color" content="#1f2244">
+<meta name="theme-color" content="#1d1b3a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/start-1320x2868.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/start-1206x2622.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/start-1290x2796.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/start-1179x2556.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/start-1284x2778.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/start-1170x2532.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/start-1125x2436.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/start-1242x2688.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="start/start-828x1792.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="start/start-750x1334.png">
 <title>Einkauf</title>
 <style>
   :root { --ink: #fbf7f0; --soft: rgba(251,247,240,.66); --faint: rgba(251,247,240,.42); --glass: rgba(255,255,255,.08); --glass2: rgba(255,255,255,.14);
@@ -181,12 +191,98 @@
   .toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 12px); transform: translateX(-50%); background: var(--ink); color: #1c1b22; z-index: 20;
     padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; }
   .toast.on { opacity: 1; }
+
+  /* ---------- Neues Aussehen ----------
+     3D-Emojis: Microsoft Fluent Emoji (MIT), Symbole: Lucide (ISC), Schrift: SF Pro Rounded des iPhones */
+  img.fe { width: 1.2em; height: 1.2em; vertical-align: -.24em; display: inline-block; -webkit-user-drag: none; pointer-events: none; }
+  html { background: #1d1b3a; }
+  body::before { background:
+      radial-gradient(90% 55% at 0% 0%, rgba(118,92,214,.55) 0%, transparent 70%),
+      radial-gradient(80% 50% at 100% 30%, rgba(64,96,200,.28) 0%, transparent 70%),
+      radial-gradient(110% 60% at 100% 100%, rgba(196,74,120,.55) 0%, transparent 70%),
+      linear-gradient(175deg, #1a1936 0%, #24204a 55%, #2f2244 100%); }
+  h1, .tile .n, .gsw2 button, .pill, .box h2, .sc-t, .rz-card .n { font-family: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif; }
+  h1 { font-size: 38px; font-weight: 800; letter-spacing: -.6px; }
+  .kicker { letter-spacing: .14em; }
+  .pill, .round { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .round { display: flex; align-items: center; justify-content: center; }
+  .pill img.fe { margin-right: 2px; }
+
+  .gsw2 { background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+  .gsw2 button { transition: background .2s, color .2s; }
+  .gsw2 button.on { box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+
+  .note { background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.09); border-radius: 18px; }
+
+  .gang { margin: 22px 4px 10px; align-items: center; }
+  .gang .t { font-size: 14px; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+  .gang .t img.fe { width: 20px; height: 20px; }
+  .gang .c { font-size: 12px; font-weight: 700; color: var(--soft); background: rgba(255,255,255,.1); border-radius: 999px; padding: 1px 8px; }
+  .tiles { gap: 12px; }
+  .tile { border-radius: 24px; padding: 8px 6px; justify-content: center;
+    background: radial-gradient(120% 90% at 30% 0%, #ffb08a 0%, transparent 60%), linear-gradient(165deg, #ff8f70 0%, #f2646d 55%, #df4c6c 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.38), inset 0 -2px 0 rgba(120,20,50,.15), 0 12px 24px -10px rgba(226,74,108,.75), 0 2px 6px rgba(0,0,0,.12);
+    transition: transform .18s cubic-bezier(.3,1.6,.5,1), opacity .22s; }
+  .tile:active { transform: scale(.92); }
+  .tile .e { font-size: 40px; line-height: 1; filter: drop-shadow(0 5px 6px rgba(90,10,40,.28)); }
+  .tile .e img.fe { width: 48px; height: 48px; vertical-align: top; }
+  .tile .n { font-size: 14.5px; font-weight: 700; margin-top: 7px; text-shadow: 0 1px 2px rgba(120,20,50,.25); }
+  .tile .s { font-size: 12px; font-weight: 600; opacity: 1; margin-top: 4px; padding: 1px 8px; border-radius: 999px; background: rgba(255,255,255,.22); }
+  .tile .wer { top: 8px; right: 8px; width: 22px; height: 22px; line-height: 22px; background: rgba(255,255,255,.92); color: #df4c6c; box-shadow: 0 2px 6px rgba(120,20,50,.25); }
+  .tile .neu { background: #fff7c2; box-shadow: 0 0 0 3px rgba(255,247,194,.35), 0 0 10px #fff7c2; }
+  .tile.recent { background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.09); color: var(--soft); }
+  .tile.recent .e { filter: saturate(.55) opacity(.85); }
+  .tile.recent .n { text-shadow: none; font-weight: 600; }
+  .tile.recent .s { background: rgba(255,255,255,.1); }
+  .empty { padding: 40px 4px 30px; }
+  .empty .big { font-size: 64px; margin-bottom: 10px; }
+
+  /* Eingabe als schwebende Glas-Leiste */
+  .bar { left: max(10px, calc(var(--rand) - 6px)); right: max(10px, calc(var(--rand) - 6px)); bottom: max(10px, env(safe-area-inset-bottom));
+    padding: 10px; border-radius: 28px; background: rgba(34,30,62,.72);
+    -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1px rgba(255,255,255,.08), 0 18px 40px rgba(8,6,24,.5); }
+  .sugg { padding: 0 2px 10px; }
+  .sugg button { background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); padding: 7px 13px 7px 10px; }
+  .sugg .lbl { padding-left: 4px; }
+  .row input { border-radius: 18px; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); transition: box-shadow .2s, background .2s; }
+  .row input:focus { background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1.5px rgba(255,160,130,.7); }
+  .row .kat { border-radius: 18px; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); display: flex; align-items: center; justify-content: center; color: var(--soft); }
+  .row .plus { border-radius: 18px; color: #fff; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(160deg, #ff8f70, #e44f6c); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 16px -4px rgba(226,74,108,.8); }
+  .row .plus:active, .row .kat:active, .round:active, .pill:active { transform: scale(.92); }
+  body { padding-bottom: calc(max(10px, env(safe-area-inset-bottom)) + 150px); }
+  .snack { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 128px); border-radius: 20px; }
+  .toast { box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+
+  /* Blätter mit Griff und Glas */
+  .sheet { background: rgba(8,6,20,.5); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  .box { position: relative; border-radius: 30px 30px 0 0; padding-top: 26px;
+    background: linear-gradient(180deg, #2e2a4c 0%, #241f3c 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 -20px 50px rgba(0,0,0,.4); }
+  .box::before { content: ""; position: absolute; top: 9px; left: 50%; width: 38px; height: 5px; margin-left: -19px; border-radius: 999px; background: rgba(255,255,255,.22); }
+  .box input[type=text], .box input:not([type]) { border-radius: 16px; background: rgba(255,255,255,.1); }
+  .btns button { border-radius: 16px; }
+  .btns .pri { background: linear-gradient(160deg, #ff8f70, #e44f6c); color: #fff; box-shadow: 0 6px 16px -4px rgba(226,74,108,.7); }
+  .switch.on { background: #4cd98a; }
+
+  /* Katalog */
+  .kat-ov, .kat-top { background: #1f1c3a; }
+  .kat-top { border-bottom: 1px solid rgba(255,255,255,.06); }
+  .kat-body .tile { border-radius: 20px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+  .kat-body .tile .e img.fe { width: 36px; height: 36px; }
+  .kat-body .tile .n { font-size: 12px; font-weight: 600; text-shadow: none; }
+  .kat-body .tile.drauf { background: radial-gradient(120% 90% at 30% 0%, #ffb08a 0%, transparent 60%), linear-gradient(165deg, #ff8f70 0%, #f2646d 55%, #df4c6c 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.38), 0 8px 18px -8px rgba(226,74,108,.8); }
+  .kat-body .tile.drauf .n { text-shadow: 0 1px 2px rgba(120,20,50,.25); }
+  .kat-tabs button img.fe, .chips button img.fe { margin-right: 2px; }
+  .sc-ph img.fe { width: 40px; height: 40px; }
+  .rz-card .e img.fe { width: 52px; height: 52px; }
 </style>
 </head>
 <body>
 <header>
   <div><div class="kicker" id="kicker">Gemeinsam</div><h1>Einkauf</h1></div>
-  <div class="hbtns"><button class="pill" id="rez">🍳 Rezepte</button><button class="round" id="menuBtn" aria-label="Menü">⋯</button></div>
+  <div class="hbtns"><button class="pill" id="rez">🍳 Rezepte</button><button class="round" id="menuBtn" aria-label="Menü"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></div>
 </header>
 <div class="gsw-wrap"><div class="gsw2" id="gsw"></div></div>
 
@@ -210,10 +306,10 @@
 <div class="bar">
   <div class="sugg" id="sugg"></div>
   <div class="row">
-    <button class="kat" id="katBtn" aria-label="Alle Artikel">▦</button>
+    <button class="kat" id="katBtn" aria-label="Alle Artikel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/></svg></button>
     <div class="inwrap" id="inwrap"><input id="in" placeholder="Was fehlt? z. B. 2 l Milch" autocomplete="off" autocorrect="off" enterkeyhint="done">
-      <button class="scanbtn" id="scanBtn" aria-label="Strichcode scannen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7.5V5.5a2.5 2.5 0 0 1 2.5-2.5h2M16.5 3h2A2.5 2.5 0 0 1 21 5.5v2M21 16.5v2a2.5 2.5 0 0 1-2.5 2.5h-2M7.5 21h-2A2.5 2.5 0 0 1 3 18.5v-2M7.5 8v8M10.5 8v8M13.5 8v8M16.5 8v8"/></svg></button></div>
-    <button class="plus" id="add" aria-label="Hinzufügen">+</button>
+      <button class="scanbtn" id="scanBtn" aria-label="Strichcode scannen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M17 7v10"/></svg></button></div>
+    <button class="plus" id="add" aria-label="Hinzufügen"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
   </div>
 </div>
 
@@ -249,6 +345,7 @@
 <script src="../shared/rezepte.js"></script>
 <script src="../shared/gruppen.js"></script>
 <script src="scanner.js"></script>
+<script src="emoji3d.js"></script>
 <script>
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -324,7 +421,7 @@ function render(list, st) {
   function flush() { if (cur) html += '<div class="gang"><span class="t">' + KAT_EMOJI[cur] + " " + esc(KATEGORIEN[cur]) + '</span><span class="c">' + buf.length + '</span></div><div class="tiles">' + buf.join("") + '</div>'; }
   need.forEach(function (i) { var k = katalogInfo(i.name).kat; if (k !== cur) { flush(); cur = k; buf = []; } buf.push(tile(i, "")); });
   flush();
-  setHtml("needed", need.length ? html : '<div class="empty"><span class="big">🎉</span>Alles da.<br>Unten eintippen oder ▦ antippen, was fehlt.</div>');
+  setHtml("needed", need.length ? html : '<div class="empty"><span class="big">🎉</span>Alles da.<br>Unten eintippen oder alle Artikel durchstöbern.</div>');
   setHtml("maybe", maybe.map(Rezepte.maybeTile).join(""));
   $("maybeTitle").style.display = maybe.length ? "flex" : "none";
   setHtml("recent", rec.slice(0, 24).map(function (i) { return tile(i, "recent"); }).join(""));

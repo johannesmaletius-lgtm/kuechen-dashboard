@@ -1,9 +1,13 @@
 /* Offline-Fähigkeit der Einkaufs-App: Dateien kommen frisch aus dem Netz,
    bei schlechtem Empfang (> 2,5 s) oder ohne Netz aus dem Zwischenspeicher.
    Die Liste selbst (Supabase) geht nicht über diesen Speicher. */
-var CACHE = "einkauf-v6";
-var DATEIEN = ["./", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./scanner.js",
+var CACHE = "einkauf-v7";
+var DATEIEN = ["./", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./scanner.js", "./emoji3d.js",
   "../config.js", "../shared/katalog.js", "../shared/einkauf.js", "../shared/lernen.js", "../shared/rezepte.js", "../shared/gruppen.js"];
+
+/* 3D-Emojis (Liste in emoji3d.js) gleich mit speichern, damit sie auch im Funkloch da sind */
+importScripts("./emoji3d.js");
+Object.keys(EMOJI3D).forEach(function (k) { var f = "./emoji/" + EMOJI3D[k] + ".webp"; if (DATEIEN.indexOf(f) === -1) DATEIEN.push(f); });
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(DATEIEN); }).then(function () { return self.skipWaiting(); }));
