@@ -24,7 +24,7 @@
   var ctx = cv.getContext("2d");
 
   /* ---------- Punkte ---------- */
-  var N = 9000, P = new Float32Array(N * 4), C = new Float32Array(N * 3), T = new Float32Array(N * 2), i, b;
+  var N = 9000, P = new Float32Array(N * 4), C = new Float32Array(N * 3), T = new Float32Array(N * 2), V = new Float32Array(N), i, b;
   function gauss() { return (Math.random() + Math.random() + Math.random() - 1.5) / 1.5; }
   for (i = 0; i < N; i++) {
     var u = Math.random() * 2 - 1;
@@ -75,20 +75,24 @@
     for (var k = 0; k < N; k++) {
       var q = ((Math.random() * n) | 0) * 2;
       T[k * 2] = pts[q] + (Math.random() - .5) * 1.6; T[k * 2 + 1] = pts[q + 1] + (Math.random() - .5) * 1.6;
+      // Verzögerung: die Ziffern bauen sich von links nach rechts auf
+      var xn = Math.max(0, Math.min(1, T[k * 2] / tBreite + 0.5));
+      V[k] = VERZ * xn + 0.08 * Math.random();
     }
   }
   var SCHRIFT = '700 FSpx ui-rounded,"SF Pro Rounded",-apple-system,"Helvetica Neue",Arial,sans-serif';
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function glatt(x) { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }
 
-  /* Takt nach der echten Uhr: ab 57,4 s wirbelt es zur neuen Uhrzeit, 0–5 s steht sie, bis 7,6 s zurück zur Kugel */
-  var UEBER = 2.6, STEHT = 5;
-  var mixAlt = 0;
+  /* Takt nach der echten Uhr: ab 56,6 s fließt die Kugel zur neuen Uhrzeit, 0–5 s steht sie, bis 8,4 s zurück zur Kugel.
+     Übergang: jeder Punkt fliegt auf einer eigenen Bogenbahn, mit Leuchtspur; die Ziffern entstehen von links nach rechts,
+     jeder Punkt blitzt beim Ankommen kurz auf, dahinter wird die Schrift voll weiß. Zurück läuft alles rückwärts. */
+  var UEBER = 3.4, STEHT = 5, FLUG = 0.5, VERZ = 0.42;
   function uhrAnteil() {
     var d = new Date(), sek = d.getSeconds() + d.getMilliseconds() / 1000, k = 0;
-    if (sek >= 60 - UEBER) k = glatt((sek - (60 - UEBER)) / UEBER);
+    if (sek >= 60 - UEBER) k = (sek - (60 - UEBER)) / UEBER;
     else if (sek < STEHT) k = 1;
-    else if (sek < STEHT + UEBER) k = 1 - glatt((sek - STEHT) / UEBER);
+    else if (sek < STEHT + UEBER) k = 1 - (sek - STEHT) / UEBER;
     if (k > 0) { var z = new Date(d.getTime() + UEBER * 1000 + 100); ziele(pad(z.getHours()) + ":" + pad(z.getMinutes())); }
     return k;
   }
@@ -105,11 +109,7 @@
 
     var sek = jetzt / 1000;
     var mix = imRuhe ? uhrAnteil() : 0;
-    mixAlt = mix;
-    var wirbel = Math.sin(Math.PI * mix);       // mitten im Übergang am stärksten durcheinander
-
     var nacht = imRuhe && document.querySelector(".ruhe.nacht");
-    var voll = glatt((mix - 0.72) / 0.28);      // zum Schluss wird die Uhrzeit voll weiß, die Punkte gehen darin auf
     var m = Math.min(W, H);
     var R = (imRuhe ? 0.29 : 0.33) * m;
     var hell = imRuhe ? (nacht ? 0.5 : 1) : 0.6;
@@ -118,7 +118,9 @@
     var cw = Math.cos(winkel), sw = Math.sin(winkel), tz = sek * 0.6;
     var sc = Math.min(0.8 * W / tBreite, 0.42 * H / tHoehe), wr = 0.42 * Math.max(W, H);
 
-    ctx.clearRect(0, 0, W, H);
+    var flug = mix > 0 && mix < 1;
+    if (flug) { ctx.globalAlpha = 0.3; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; } // Leuchtspuren
+    else ctx.clearRect(0, 0, W, H);
     for (b = 0; b < B; b++) bn[b] = 0;
     for (i = 0; i < N; i++) {
       var o = i * 4, x = P[o], y = P[o + 1], z = P[o + 2], ph = P[o + 3];
@@ -130,11 +132,18 @@
       var a = (0.35 + 0.65 * (z2 + 1) / 2) * fun;
       var px = cx + x1 * R * dr, py = cy + y2 * R * dr, gr = (z2 > 0.5 && ph < 1.1 ? 2 : 1.35);
       if (mix > 0) {
-        var dx = cx + T[i * 2] * sc, dy = cy + T[i * 2 + 1] * sc, da = 0.85 + 0.15 * fun;
-        var c3 = i * 3, w = C[c3 + 1] + sek * C[c3 + 2] * 0.5, rw = C[c3] * wr * wirbel * 0.6;
-        px = px + (dx - px) * mix + Math.cos(w) * rw;
-        py = py + (dy - py) * mix + Math.sin(w) * rw * 0.7;
-        a = (a + (da - a) * mix) * (1 - voll);
+        var k = glatt((mix - V[i]) / FLUG);
+        if (k > 0) {
+          var dx = cx + T[i * 2] * sc, dy = cy + T[i * 2 + 1] * sc;
+          // Bogenbahn über einen kreisenden Zwischenpunkt
+          var c3 = i * 3, w = C[c3 + 1] + sek * C[c3 + 2] * 0.6, rc = C[c3] * wr * 0.55;
+          var qx = cx + Math.cos(w) * rc, qy = cy + Math.sin(w) * rc * 0.6, u1 = 1 - k;
+          px = u1 * u1 * px + 2 * k * u1 * qx + k * k * dx;
+          py = u1 * u1 * py + 2 * k * u1 * qy + k * k * dy;
+          var blitz = Math.exp(-Math.pow((k - 0.86) / 0.07, 2));   // kurzes Aufblitzen beim Ankommen
+          a = (a + (0.9 - a) * k + blitz * 0.9) * (1 - glatt((k - 0.9) / 0.1));
+          gr = gr + blitz * 1.6 + Math.sin(Math.PI * k) * 0.5;
+        }
       }
       var kb = Math.min(B - 1, (a * B) | 0); if (kb < 0) kb = 0;
       var n = bn[kb]++;
@@ -147,12 +156,20 @@
       for (var j = 0, c = bn[b]; j < c; j++) ctx.fillRect(X[j], Y[j], S[j], S[j]);
     }
     ctx.globalAlpha = 1;
-    if (voll > 0) {
-      ctx.globalAlpha = voll * (nacht ? 0.55 : 0.95);
+    // volle weiße Schrift, mit weicher Kante genau dort, wo die Punkte gerade ankommen
+    var kante = (mix - FLUG - 0.05) / VERZ;
+    if (mix > 0 && kante > -0.1) {
+      var tb = tBreite * sc, li = cx - tb / 2, ke = li + tb * kante;
+      var g = ctx.createLinearGradient(ke - tb * 0.07, 0, ke + tb * 0.02, 0);
+      g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.save();
+      ctx.globalAlpha = nacht ? 0.55 : 0.96;
       ctx.font = SCHRIFT.replace("FS", (180 * sc).toFixed(1));
-      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#fff";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = kante > 1.1 ? "#fff" : g;
+      ctx.shadowColor = "rgba(255,255,255," + (mix < 1 ? 0.55 : 0.25) + ")"; ctx.shadowBlur = (mix < 1 ? 34 : 18) * dpr;
       ctx.fillText(zielText, cx, cy);
-      ctx.globalAlpha = 1;
+      ctx.restore();
     }
   }
   groesse();
