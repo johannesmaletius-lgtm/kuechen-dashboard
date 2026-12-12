@@ -7,6 +7,20 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Küche">
 <meta name="theme-color" content="#2b2f55">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="start/start-1536x2048.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="start/start-2048x1536.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="start/start-1620x2160.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="start/start-2160x1620.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="start/start-1640x2360.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="start/start-2360x1640.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="start/start-1668x2224.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="start/start-2224x1668.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="start/start-1668x2388.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="start/start-2388x1668.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="start/start-2048x2732.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="start/start-2732x2048.png">
 <title>Küche</title>
 <script>
 /* iOS 15 als Home-Bildschirm-App mit durchsichtiger Statusleiste: Safari rechnet die Seite
@@ -275,6 +289,81 @@
   .tsub:empty { display: none; }
   .ruler, .tri { transition: opacity .25s; }
   .sheet.running .ruler, .sheet.running .tri { opacity: .25; pointer-events: none; }
+
+
+  /* ---------- Neues Aussehen (wie die Einkaufs-App) ----------
+     3D-Emojis: Microsoft Fluent Emoji (MIT, einkauf/emoji3d.js), Schrift für Überschriften: SF Pro Rounded */
+  img.fe { width: 1.2em; height: 1.2em; vertical-align: -.24em; display: inline-block; pointer-events: none; -webkit-user-drag: none; }
+  html { background-image:
+      radial-gradient(70% 60% at 0% 0%, rgba(140,112,255,.32) 0%, transparent 70%),
+      radial-gradient(55% 50% at 100% 15%, rgba(80,120,230,.18) 0%, transparent 70%),
+      radial-gradient(70% 60% at 100% 100%, rgba(255,110,150,.26) 0%, transparent 70%),
+      linear-gradient(160deg, var(--sky1) 0%, var(--sky2) 55%, var(--sky3) 100%); }
+  .title, .greet, .panel h3, .zk h3, .bhead .stop, .hm .ti, .minfo .t, .tile .n, .dots button, .seg button, .btn, .day .n { font-family: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif; }
+  .title { font-weight: 800; letter-spacing: -.6px; }
+  .clock { font-weight: 200; text-shadow: 0 10px 40px rgba(0,0,0,.18); }
+
+  /* Karten aus Milchglas mit Lichtkante */
+  .panel, .zk, .bcol, .hours, .day {
+    background: linear-gradient(160deg, rgba(255,255,255,.13) 0%, rgba(255,255,255,.06) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 0 0 1px rgba(255,255,255,.07), 0 14px 34px -14px rgba(8,6,30,.55);
+    -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); }
+  .panel, .zk { border-radius: 26px; }
+  .panel h3, .zk h3 { color: var(--soft); letter-spacing: .1em; font-weight: 700; height: 22px; }
+  .panel h3 i, .zk h3 i { font-size: 18px; filter: none; }
+  .panel h3 i img.fe, .zk h3 i img.fe { width: 22px; height: 22px; vertical-align: -5px; }
+
+  /* Bus */
+  .badge { box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 0 rgba(0,0,0,.12), 0 4px 10px -2px rgba(0,0,0,.3); }
+  .zk .m.jetzt, .row.now .mins { color: var(--amber); text-shadow: 0 0 24px rgba(255,195,107,.45); }
+  .row .ri { box-shadow: inset 0 0 0 1px currentColor; }
+
+  /* Wetter */
+  .wline .d img.fe { width: 26px; height: 26px; vertical-align: -6px; margin-right: 2px; }
+  .wtop .ico { filter: drop-shadow(0 12px 18px rgba(0,0,0,.28)); }
+  .wtop .ico img.fe { width: 1.25em; height: 1.25em; vertical-align: top; }
+  .hours { border-radius: 28px; }
+  .hour span img.fe { width: 1.5em; height: 1.5em; filter: drop-shadow(0 4px 6px rgba(0,0,0,.22)); }
+  .hour:first-child { background: rgba(255,255,255,.1); border-radius: 18px; padding: 6px 0; margin: -6px 0; color: var(--ink); }
+  .day { border-radius: 24px; }
+  .day:first-child { background: linear-gradient(160deg, rgba(255,255,255,.22), rgba(255,255,255,.1)); }
+  .day .i img.fe { width: 1.5em; height: 1.5em; filter: drop-shadow(0 5px 8px rgba(0,0,0,.25)); }
+  .day .p img.fe { width: 1em; height: 1em; vertical-align: -.12em; }
+  .seg { background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+  .seg button.on { box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+
+  /* Einkauf: Kacheln wie in der Handy-App */
+  .tiles { gap: 14px; }
+  .tile { border-radius: 26px;
+    background: radial-gradient(120% 90% at 30% 0%, #ffb08a 0%, transparent 60%), linear-gradient(165deg, #ff8f70 0%, #f2646d 55%, #df4c6c 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.38), inset 0 -2px 0 rgba(120,20,50,.15), 0 14px 26px -12px rgba(226,74,108,.8), 0 2px 6px rgba(0,0,0,.12);
+    transition: transform .18s cubic-bezier(.3,1.6,.5,1), opacity .25s; }
+  .tile:active { transform: scale(.92); }
+  .tile .e { filter: drop-shadow(0 6px 7px rgba(90,10,40,.28)); line-height: 1; }
+  .tile .e img.fe { width: 1.15em; height: 1.15em; vertical-align: top; }
+  .tile .n { font-weight: 700; margin-top: 8px; text-shadow: 0 1px 2px rgba(120,20,50,.25); }
+  .tile .s { font-weight: 600; opacity: 1; margin-top: 4px; padding: 1px 8px; border-radius: 999px; background: rgba(255,255,255,.22); }
+  .tile.recent { background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.09); }
+  .tile.recent .e { opacity: 1; filter: saturate(.55) opacity(.85); }
+  .tile.recent .n { text-shadow: none; font-weight: 600; }
+  .shopbar input { background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+  .shopbar input:focus { box-shadow: inset 0 0 0 1.5px rgba(255,160,130,.7); }
+  #shopAdd { background: linear-gradient(160deg, #ff8f70, #e44f6c); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 18px -6px rgba(226,74,108,.8); }
+  .sugg button, .chip { background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+  .home .chip { background: linear-gradient(160deg, rgba(255,143,112,.35), rgba(228,79,108,.3)); box-shadow: inset 0 0 0 1px rgba(255,170,150,.3); }
+  .home .chip.maybe { background: transparent; box-shadow: none; }
+
+  /* Musik */
+  .cover, .hm .c { box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 24px 50px -10px rgba(0,0,0,.5); }
+  .cover img.fe { width: 1.3em; height: 1.3em; }
+  .ctrl button, .hm button { box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+
+  /* Seiten-Leiste unten als schwebende Glas-Kapsel */
+  .dots { left: 50%; right: auto; width: max-content; transform: translateX(-50%); gap: 2px; padding: 5px; border-radius: 999px;
+    background: rgba(24,20,48,.45); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(255,255,255,.08), 0 10px 28px rgba(0,0,0,.25); }
+  .dots button { background: transparent; color: var(--soft); transition: background .25s, color .25s; }
+  .dots button.on { box-shadow: 0 4px 12px rgba(0,0,0,.25); }
 
   /* ---------- Passform: Ränder, Kopfzeilen ---------- */
   .slide { padding: max(34px, calc(env(safe-area-inset-top) + 14px)) max(44px, calc(env(safe-area-inset-right) + 20px)) 64px max(44px, calc(env(safe-area-inset-left) + 20px)); }
@@ -569,6 +658,7 @@
 <script src="shared/feiertage.js"></script>
 <script src="shared/wetterplus.js"></script>
 <script src="shared/ruhe.js"></script>
+<script src="einkauf/emoji3d.js"></script>
 <script>
 /* ===================== EINSTELLUNGEN ===================== */
 var LAT = 49.0134, LON = 12.1016;

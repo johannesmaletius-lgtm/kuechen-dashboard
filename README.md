@@ -18,6 +18,8 @@ Aussehen der Handy-App:
 - Symbole in den Knöpfen aus [Lucide](https://lucide.dev) (ISC)
 - App-Icon und Startbildschirme (`einkauf/start/`) aus den Fluent-3D-Emojis zusammengesetzt
 
+Das Dashboard nutzt dieselben 3D-Emojis (`einkauf/emoji3d.js`), Milchglas-Karten und hat ein eigenes Icon mit Startbildschirmen fürs iPad (`start/`).
+
 Fürs Dashboard außerdem:
 - Unwetterwarnungen des DWD über [Bright Sky](https://github.com/jdemaeyer/brightsky) (`shared/wetterplus.js`)
 - Regen in den nächsten zwei Stunden, Pollen, UV und Luft über [Open-Meteo](https://github.com/open-meteo/open-meteo)
